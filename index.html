@@ -55,6 +55,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .seg button{flex:1;min-height:42px;border:0;border-radius:11px;background:none;font:800 14px Nunito,sans-serif;cursor:pointer}
 .seg button[aria-pressed=true]{background:var(--hot);color:#fff}
 .copytxt{width:100%;min-height:240px;max-height:55vh;white-space:pre;border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:12px;font:700 14px/1.5 Nunito,sans-serif;color:var(--ink);resize:vertical}
+.more{flex:none;width:40px;height:44px;border:0;background:none;font:800 24px Nunito,sans-serif;color:var(--mute);cursor:pointer;border-radius:12px}
+.more:active{background:var(--tint)}
+.pnote{display:flex;gap:6px;align-items:center;font-size:13px;font-weight:700;color:var(--mute);margin-top:2px}
+.pnote .av{box-shadow:none}
 .trow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1.5px dashed var(--line)}
 .trow:first-of-type{border-top:0}
 .trow div{flex:1}
@@ -302,7 +306,7 @@ function render(){
   if(!S.me)return;GL={};
   $("#hello").textContent="Hi, "+S.me.name+"!";$("#meBtn").innerHTML=av(S.me,"l");
   const tasks=S.items.filter(i=>i.kind==="task"),dn=tasks.filter(t=>t.status==="done").length,r=tasks.length?dn/tasks.length:0;
-  $("#arc").style.strokeDashoffset=263.9*(1-r);$("#pct").textContent=Math.round(r*100)+"%";$("#count").textContent=`${dn} of ${tasks.length} team tasks done`;
+  $("#arc").style.strokeDashoffset=263.9*(1-r);$("#pct").textContent=Math.round(r*100)+"%";$("#count").textContent=`${dn} of ${tasks.length} team tasks Omega'd`;
   $("#headline").textContent=r===1?"All done! 🎉":r>=.5?"Over halfway! ✨":dn?"Nice progress 💪":"Let's get it done";
   if(S.tab==="users"&&!can("admin"))S.tab="mine";
   $("#tabs").innerHTML=TABS.filter(t=>t[0]!=="users"||can("admin")).map(t=>`<button role="tab" data-tab="${t[0]}" aria-selected="${S.tab===t[0]}">${t[1]}</button>`).join("");
@@ -320,7 +324,8 @@ function taskRow(t,c,g){
   const done=t.status==="done",prog=t.status==="doing",by=mem(t.done_by),ed=mem(t.updated_by);
   const recent=!done&&ed&&t.updated_at&&(Date.now()-new Date(t.updated_at))<864e5&&t.updated_at!==t.created_at;
   const subs=t.subitems.length?`<span class="tag">☑ ${t.subitems.filter(s=>s.done).length}/${t.subitems.length}</span>`:"";
-  return`<div class="task ${done?"done":prog?"prog":""}" style="--c:${col(c)}"><button class="box" data-chk="${t.id}" aria-pressed="${done}" aria-label="${done?"Uncheck":"Check off"}"><span>${tick}</span>${done&&by?av(by,"s"):""}</button><button class="tb" data-open="${t.id}"><span class="tt">${esc(t.title)}</span><span class="meta">${done&&by?`<span>✓ ${esc(by.name)} · ${rel(t.done_at)}</span>`:(prog?'<span class="tag prog">🔄 In progress</span>':"")+dueTag(t)}${ownersTag(t)}${subs}${t.notes?"<span>📝</span>":""}${t.link?"<span>🔗</span>":""}${recent?`<span class="edit" style="--c:${col(ed.color)}">${av(ed,"s")}edited ${rel(t.updated_at)}</span>`:""}</span></button>${g?mvH(g,t.id):""}</div>`;
+  const lp=S.activity.find(a=>a.item_id===t.id&&a.action==="progress");
+  return`<div class="task ${done?"done":prog?"prog":""}" style="--c:${col(c)}"><button class="box" data-chk="${t.id}" aria-pressed="${done}" aria-label="${done?"Uncheck":"Check off"}"><span>${tick}</span>${done&&by?av(by,"s"):""}</button><button class="tb" data-${done?"open":"prog"}="${t.id}"><span class="tt">${esc(t.title)}</span><span class="meta">${done&&by?`<span>✓ ${esc(by.name)} · ${rel(t.done_at)}</span>`:(prog?'<span class="tag prog">🔄 In progress</span>':"")+dueTag(t)}${ownersTag(t)}${subs}${t.notes?"<span>📝</span>":""}${t.link?"<span>🔗</span>":""}${recent?`<span class="edit" style="--c:${col(ed.color)}">${av(ed,"s")}edited ${rel(t.updated_at)}</span>`:""}</span>${lp&&!done?`<span class="pnote">${av(mem(lp.member_id),"s")}<span>“${esc(lp.detail)}” · ${rel(lp.created_at)}</span></span>`:""}</button>${g&&S.reo?mvH(g,t.id):`<button class="more" data-open="${t.id}" aria-label="Details">›</button>`}</div>`;
 }
 function group(title,head,list,c,preset,manual){
   const g="g"+Object.keys(GL).length;
@@ -362,7 +367,7 @@ function vBring(){
   return`${tools("bring")}<h2 class="sec">What to bring</h2>${S.reo?`<div class="card">${B.map(bRow).join("")}</div>`:`<div class="grid">${B.map(bRow).join("")}</div>`}${can("editor")&&!S.reo?`<button class="add" data-new="bring">+ Add item</button>`:""}
   <div class="card" style="margin-top:14px"><h2 class="sec">Food notes</h2>${I.map(n=>S.reo?`<div class="trow"><div><b>${esc(n.title)}</b><small>${esc(n.notes)}</small></div>${mvH("inf",n.id)}</div>`:`<button class="note" data-open="${n.id}"><span>${esc(n.title)}</span><b>${esc(n.notes)}</b></button>`).join("")}${can("editor")&&!S.reo?`<button class="add" data-new="info">+ Add note</button>`:""}</div>`;
 }
-const ACT={checked:["✅","checked off"],unchecked:["↩️","unchecked"],created:["✨","added"],edited:["✏️","edited"],deleted:["🗑","deleted"],restored:["♻️","restored"],substep:["☑️","checked a sub-step in"],unsubstep:["↩️","unchecked a sub-step in"],day:["🗓","updated the focus for"],day_added:["🗓","added the day"],day_removed:["🗓","removed the day"],member_added:["👋","added member"],member_edited:["🎨","updated member"],member_removed:["👋","removed member"],pin_reset:["🔑","reset the PIN for"],subnote:["📝","added a sub-step note in"]};
+const ACT={checked:["✅","Omega'd"],unchecked:["↩️","moved back to to do"],progress:["🔄","updated progress on"],started:["🔄","started"],created:["✨","added"],edited:["✏️","edited"],deleted:["🗑","deleted"],restored:["♻️","restored"],substep:["☑️","checked a sub-step in"],unsubstep:["↩️","unchecked a sub-step in"],day:["🗓","updated the focus for"],day_added:["🗓","added the day"],day_removed:["🗓","removed the day"],member_added:["👋","added member"],member_edited:["🎨","updated member"],member_removed:["👋","removed member"],pin_reset:["🔑","reset the PIN for"],subnote:["📝","added a sub-step note in"]};
 function actRow(a){const m=mem(a.member_id),[ic,verb]=ACT[a.action]||["•",a.action];const item=a.item_id&&S.items.find(i=>i.id===a.item_id);
   return`<button class="act" ${item?`data-open="${a.item_id}"`:""}>${av(m)}<p><b>${esc(m?m.name:"Someone")}</b> ${verb} <b>“${esc(a.item_title)}”</b>${a.detail?` <span style="color:var(--mute)">· ${esc(a.detail)}</span>`:""}<small>${rel(a.created_at)}</small></p><span class="ic">${ic}</span></button>`}
 function vAct(){
@@ -373,7 +378,7 @@ function vAct(){
 function vUsers(){
   const T=S.items.filter(i=>i.kind==="task");
   return`<div class="card">${S.members.map(m=>{const l=T.filter(t=>t.owners.includes(m.id)),d=l.filter(t=>t.status==="done").length,checks=S.activity.filter(a=>a.member_id===m.id&&a.action==="checked").length;
-  return`<button class="urow" data-user="${m.id}">${av(m,"l")}<div><b>${esc(m.name)}</b> <span class="role ${m.role}">${m.role}</span>${m.must_change?' <span class="role">🔑 PIN not set</span>':""}<small>${l.length?`${d}/${l.length} tasks done · `:""}${checks} check-offs · ${m.last_active?"Active "+rel(m.last_active):"Never signed in"}</small></div><span>›</span></button>`}).join("")}<button class="add" data-user="new">+ Add person</button></div>`;
+  return`<button class="urow" data-user="${m.id}">${av(m,"l")}<div><b>${esc(m.name)}</b> <span class="role ${m.role}">${m.role}</span>${m.must_change?' <span class="role">🔑 PIN not set</span>':""}<small>${l.length?`${d}/${l.length} tasks done · `:""}${checks} Omega'd · ${m.last_active?"Active "+rel(m.last_active):"Never signed in"}</small></div><span>›</span></button>`}).join("")}<button class="add" data-user="new">+ Add person</button></div>`;
 }
 
 /* ---------- copy as text ---------- */
@@ -384,7 +389,7 @@ function txtTasks(){
   const sec=(h,l)=>{if(!l.length)return;L.push(h);bySort(l).forEach(t=>L.push(`- ${mark(t)} ${t.title}${t.due?` (${dlab(t.due)})`:""}${t.owners.length>1?` [${t.owners.map(nm).join(", ")}]`:""}`));L.push("")};
   S.members.forEach(m=>sec("👤 "+m.name,T.filter(t=>t.owners.includes(m.id))));
   sec("👥 Everyone",T.filter(t=>t.everyone));sec("❓ Unassigned",T.filter(t=>!t.everyone&&!t.owners.length));
-  L.push("✅ done · 🔄 in progress · ▫️ to do");return L.join("\n");
+  L.push("✅ Omega'd · 🔄 in progress · ▫️ to do");return L.join("\n");
 }
 function txtSched(){
   const L=["🗓 Workshop Schedule · DoAD",""];
@@ -419,13 +424,14 @@ async function toggle(id){
   const t=S.items.find(i=>i.id===id);if(!t||busy[id])return;busy[id]=1;const v=t.status!=="done";
   const prev={status:t.status,done_by:t.done_by,done_at:t.done_at};Object.assign(t,{status:v?"done":"todo",done_by:v?S.me.id:null,done_at:v?new Date().toISOString():null});render();
   if(v){const b=document.querySelector(`[data-chk="${id}"]`);b&&burst(b)}
-  try{await rpc("toggle_item",{p_token:S.token,p_id:id,p_done:v});toast(v?"Nice! Checked off 🎉":"Unchecked",async()=>{await rpc("toggle_item",{p_token:S.token,p_id:id,p_done:!v})})}catch(e){Object.assign(t,prev);render();toast(e.message)}
+  try{await rpc("toggle_item",{p_token:S.token,p_id:id,p_done:v});toast(v?"Omega'd! 🎉":"Back to to do",async()=>{await rpc("toggle_item",{p_token:S.token,p_id:id,p_done:!v})})}catch(e){Object.assign(t,prev);render();toast(e.message)}
   busy[id]=0;
 }
 document.addEventListener("click",e=>{
   const g=s=>e.target.closest(s);let b;
   if(b=g("[data-tab]")){S.tab=b.dataset.tab;S.reo=false;render();scrollTo({top:0});return}
   if(b=g("[data-chk]")){toggle(b.dataset.chk);return}
+  if(b=g("[data-prog]")){progSheet(b.dataset.prog);return}
   if(b=g("[data-open]")){openItem(b.dataset.open);return}
   if(b=g("[data-f]")){S.filt=b.dataset.f;render();return}
   if(b=g("[data-hide]")){S.hide=!S.hide;render();return}
@@ -455,8 +461,11 @@ function openItem(id){
   const hist=S.activity.filter(a=>a.item_id===id).slice(0,12);
   let body="";
   if(it.kind==="task"){
-    body+=`<div class="row"><span class="tag">${{todo:"⏳ To do",doing:"🔄 In progress",done:"✅ Done"}[it.status]}</span>${dueTag(it)}</div><div class="lbl">Owners</div><div class="row">${it.everyone?'<span class="tag">👥 Everyone</span>':it.owners.length?it.owners.map(o=>{const m=mem(o);return m?`<span class="tag" style="display:inline-flex;gap:6px;align-items:center;padding-left:3px">${av(m,"s")}${esc(m.name)}</span>`:""}).join(""):'<span class="tag">Unassigned</span>'}</div>`;
-    if(it.status==="done"&&by)body+=`<div class="row">${av(by,"s")}<b>Checked off by ${esc(by.name)}</b><span class="sub">· ${rel(it.done_at)}</span></div>`;
+    body+=`<div class="row"><span class="tag">${{todo:"⏳ To do",doing:"🔄 In progress",done:"✅ Omega'd"}[it.status]}</span>${dueTag(it)}</div><div class="lbl">Owners</div><div class="row">${it.everyone?'<span class="tag">👥 Everyone</span>':it.owners.length?it.owners.map(o=>{const m=mem(o);return m?`<span class="tag" style="display:inline-flex;gap:6px;align-items:center;padding-left:3px">${av(m,"s")}${esc(m.name)}</span>`:""}).join(""):'<span class="tag">Unassigned</span>'}</div>`;
+    if(can("editor"))body+=`<div class="lbl">Status</div><div class="seg" id="stSeg">${[["todo","⏳ To Do"],["doing","🔄 In Progress"],["done","✅ Omega'd"]].map(([v,l])=>`<button type="button" data-st="${v}" aria-pressed="${it.status===v}">${l}</button>`).join("")}</div>`;
+    const pr=S.activity.filter(a=>a.item_id===id&&a.action==="progress");
+    body+=`<div class="lbl" style="display:flex;justify-content:space-between;align-items:center">Progress updates${can("editor")?`<button type="button" class="mini" id="addPr">＋ Add</button>`:""}</div>${pr.length?`<ul class="hist">${pr.map(a=>{const m=mem(a.member_id);return`<li style="align-items:flex-start">${av(m,"s")}<span><b>${esc(m?m.name:"Someone")}</b> · ${esc(a.detail)}</span><small>${rel(a.created_at)}</small></li>`}).join("")}</ul>`:'<p class="sub">No updates yet</p>'}`;
+    if(it.status==="done"&&by)body+=`<div class="row">${av(by,"s")}<b>Omega'd by ${esc(by.name)}</b><span class="sub">· ${rel(it.done_at)}</span></div>`;
   }
   if(it.kind==="event")body+=`${it.owners.length||it.everyone?`<div class="lbl">People in charge</div><div class="row">${it.everyone?'<span class="tag">👥 Everyone</span>':it.owners.map(o=>{const m=mem(o);return m?`<span class="tag" style="display:inline-flex;gap:6px;align-items:center;padding-left:3px">${av(m,"s")}${esc(m.name)}</span>`:""}).join("")}</div>`:""}<div class="row"><span class="tag">🗓 ${dlab(it.day)}</span>${it.time_label?`<span class="tag">⏰ ${esc(it.time_label)}</span>`:""}${it.who?`<span class="tag">👤 ${esc(it.who)}</span>`:""}${it.location?`<span class="tag">📍 ${esc(it.location)}</span>`:""}</div>`;
   if(it.kind==="bring")body+=`<div class="row"><span class="tag">${it.required?"Required":"Optional"}</span></div>`;
@@ -468,6 +477,8 @@ function openItem(id){
   const btns=can("editor")?`<div class="btns"><button class="btn d" id="delB">Delete</button><button class="btn" id="closeB">Close</button><button class="btn p" id="editB">Edit</button></div>`:`<div class="btns"><button class="btn" id="closeB">Close</button></div>`;
   openSheet(`<span class="kind">${KIND[it.kind]}</span><h2>${it.kind==="bring"?esc(it.emoji)+" ":""}${esc(it.title)}</h2>${body}${btns}`,{view:"item",id});
   $("#closeB").onclick=closeSheet;
+  const ss=$("#stSeg");if(ss)ss.onclick=async e=>{const b=e.target.closest("[data-st]");if(!b||b.dataset.st===it.status)return;const v=b.dataset.st,prevS=it.status;try{if(v==="done")await rpc("toggle_item",{p_token:S.token,p_id:id,p_done:true});else if(v==="doing")await rpc("add_progress",{p_token:S.token,p_id:id,p_text:""});else await rpc("toggle_item",{p_token:S.token,p_id:id,p_done:false});await load();render();openItem(id);toast(v==="done"?"Omega'd! 🎉":v==="doing"?"In progress 🔄":"Back to to do")}catch(err){toast(err.message)}};
+  const ap=$("#addPr");if(ap)ap.onclick=()=>progSheet(id,true);
   if(can("editor")){
     $("#editB").onclick=()=>editItem(it);
     $("#delB").onclick=async()=>{try{await rpc("delete_item",{p_token:S.token,p_id:id});closeSheet();toast("Deleted",async()=>{await rpc("restore_item",{p_token:S.token,p_id:id});toast("Restored")})}catch(e){toast(e.message)}};
@@ -476,6 +487,17 @@ function openItem(id){
   const nE=$("#nEdit");if(nE)nE.onclick=()=>{nE.hidden=true;const prevN=it.notes;noteEd($("#nBox"),it.notes,async v=>{await rpc("save_item",{p_token:S.token,p_item:{id,notes:v}});toast("Notes saved 📝",async()=>{await rpc("save_item",{p_token:S.token,p_item:{id,notes:prevN}});toast("Change undone")})})};
   $("#sh").querySelectorAll("[data-snote]").forEach(b=>b.onclick=()=>{const i=+b.dataset.snote;b.hidden=true;const prevS=it.subitems[i].note||"";noteEd($("#sn"+i),prevS,async v=>{await rpc("set_subnote",{p_token:S.token,p_id:id,p_idx:i,p_note:v});toast("Sub-step note saved 📝",async()=>{await rpc("set_subnote",{p_token:S.token,p_id:id,p_idx:i,p_note:prevS});toast("Change undone")})})});
   $("#sh").querySelectorAll("[data-sub]").forEach(b=>b.onclick=async()=>{if(!can("editor")){toast("You have view-only access");return}const i=+b.dataset.sub,v=!it.subitems[i].done;try{await rpc("set_subitem",{p_token:S.token,p_id:id,p_idx:i,p_done:v});if(v)burst(b)}catch(e){toast(e.message)}});
+}
+function progSheet(id,fromDetails){
+  const it=S.items.find(i=>i.id===id);if(!it)return;
+  if(!can("editor")){openItem(id);return}
+  const was=it.status;
+  openSheet(`<span class="kind">🔄 In progress</span><h2>${esc(it.title)}</h2><label class="f"><span>What progress was made? (optional)</span><textarea class="ta" id="prT" placeholder="Invited 5 of 8, waiting on replies…"></textarea></label><div class="btns"><button class="btn" id="detB">Details</button><button class="btn" id="skipB">${was==="doing"?"Cancel":"Skip"}</button><button class="btn p" id="saveB">Save</button></div>`,{view:"edit"});
+  setTimeout(()=>$("#prT")&&$("#prT").focus(),60);
+  const go=async txt=>{try{await rpc("add_progress",{p_token:S.token,p_id:id,p_text:txt});await load();render();if(fromDetails)openItem(id);else closeSheet();toast(txt?"Progress saved 🔄":"Marked in progress 🔄",was!=="doing"?async()=>{await rpc("toggle_item",{p_token:S.token,p_id:id,p_done:false})}:null)}catch(e){toast(e.message)}};
+  $("#saveB").onclick=()=>go($("#prT").value.trim());
+  $("#skipB").onclick=()=>{if(was==="doing"){fromDetails?openItem(id):closeSheet()}else go("")};
+  $("#detB").onclick=()=>openItem(id);
 }
 function newItem(kind,preset){
   const base={id:null,kind,title:"",notes:"",link:"",owners:[],everyone:false,due:"",status:"todo",day:S.day,time_label:"",location:"",who:"",emoji:"",required:true,subitems:[],sort:(Math.max(0,...S.items.filter(i=>i.kind===kind).map(i=>i.sort))+1)};
@@ -489,7 +511,7 @@ function editItem(it){
   let h=f("Title",inp("fTitle",it.title,"What needs doing?"));
   if(it.kind==="task"||it.kind==="event"){
     h+=`<div class="f"><span>${it.kind==="event"?"People in charge":"Owners"}</span><div class="chips" id="fOwn" style="flex-wrap:wrap">${S.members.map(m=>`<button type="button" class="chip" style="--c:${col(m.color)}" data-o="${m.id}" aria-pressed="${E.owners.has(m.id)}"><span class="dot"></span>${esc(m.name)}</button>`).join("")}<button type="button" class="chip" data-o="everyone" aria-pressed="${E.everyone}">👥 Everyone</button></div></div>`;
-    if(it.kind==="task")h+=`<div class="two">${f("Due",`<select id="fDue">${DUE.map(([v,l])=>`<option value="${v}" ${(it.due||"")===v?"selected":""}>${l}</option>`).join("")}</select>`)}${f("Status",`<select id="fStatus">${[["todo","⏳ To do"],["doing","🔄 In progress"],["done","✅ Done"]].map(([v,l])=>`<option value="${v}" ${it.status===v?"selected":""}>${l}</option>`).join("")}</select>`)}</div>`;
+    if(it.kind==="task")h+=`<div class="two">${f("Due",`<select id="fDue">${DUE.map(([v,l])=>`<option value="${v}" ${(it.due||"")===v?"selected":""}>${l}</option>`).join("")}</select>`)}${f("Status",`<select id="fStatus">${[["todo","⏳ To do"],["doing","🔄 In progress"],["done","✅ Omega'd"]].map(([v,l])=>`<option value="${v}" ${it.status===v?"selected":""}>${l}</option>`).join("")}</select>`)}</div>`;
   }
   if(it.kind==="event"){
     h+=`<div class="two">${f("Day",`<select id="fDay">${S.days.map(d=>`<option value="${d.day}" ${it.day===d.day?"selected":""}>${dlab(d.day)}</option>`).join("")}</select>`)}${f("Time",inp("fTime",it.time_label,"e.g. 1900–2100"))}</div><div class="two">${f("Emoji",inp("fEmoji",it.emoji,"🍱"))}${f("Group / other (optional)",inp("fWho",it.who,"Leaders, Secretaries…"))}</div>${f("Location",inp("fLoc",it.location,"Optional"))}`;
