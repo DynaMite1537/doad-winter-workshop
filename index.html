@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#FFF0F7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#332A4D" media="(prefers-color-scheme: dark)">
+<meta name="theme-color" content="#FFE9F3" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#332A4D" media="(prefers-color-scheme: dark)">
 <title>DoAD Winter Workshop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#FFF0F7,#332A4D);--card:light-dark(#FFFFFF,#43375F);--ink:light-dark(#2A1433,#FFF6FB);--mute:light-dark(#8C6A8A,#D2C2DE);--line:light-dark(#FFC7DD,#574A75);--soft:light-dark(#FFF4FA,#4B3F69);--hot:light-dark(#FF2E88,#FF4F9E);--hotd:light-dark(#D1146A,#C81E6E)}
+:root{color-scheme:light dark;--tint:light-dark(#FFE0EE,#4B3F69);--band:light-dark(#FF2E88,#B8327A);--bg:light-dark(#FFE9F3,#332A4D);--card:light-dark(#FFFFFF,#43375F);--ink:light-dark(#2A1433,#FFF6FB);--mute:light-dark(#8C6A8A,#D2C2DE);--line:light-dark(#FFC7DD,#574A75);--soft:light-dark(#FFF4FA,#4B3F69);--hot:light-dark(#FF2E88,#FF4F9E);--hotd:light-dark(#D1146A,#C81E6E)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -22,47 +23,72 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .av.s{width:22px;height:22px;font-size:9px}.av.l{width:64px;height:64px;font-size:22px}.av.xl{width:84px;height:84px;font-size:28px}
 .stack{display:inline-flex}.stack .av+.av{margin-left:-6px}
 /* login */
-.login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px 16px;max-width:520px;margin:0 auto}
-.login h1{font-size:clamp(32px,8vw,46px);line-height:1.05;margin:6px 0 4px}
-.who{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:20px}
-.who button{border:0;background:var(--card);border-radius:20px;padding:16px 8px;display:grid;justify-items:center;gap:8px;font-weight:800;cursor:pointer;box-shadow:0 5px 0 var(--line)}
-.pinbox{text-align:center;margin-top:16px}
-.dots{display:flex;gap:14px;justify-content:center;margin:18px 0}
-.dots i{width:18px;height:18px;border-radius:50%;border:3px solid var(--hot)}
+.login{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:24px 16px;position:relative}
+.lg{width:100%;max-width:400px;margin:0 auto;text-align:center}
+.lg h1{font-size:clamp(30px,8vw,40px);line-height:1.05;margin:4px 0}
+.lg form{text-align:left;margin-top:18px}
+.logo{width:84px;height:84px;border-radius:28px;background:var(--hot);display:grid;place-items:center;font-size:42px;margin:0 auto 12px;box-shadow:0 6px 0 var(--hotd)}
+.bigbtn{width:100%;min-height:54px;border:0;border-radius:18px;background:var(--hot);color:#fff;font:600 18px Fredoka,sans-serif;box-shadow:0 5px 0 var(--hotd);cursor:pointer;margin-top:4px}
+.bigbtn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--hotd)}
+.back{position:absolute;top:max(16px,env(safe-area-inset-top));left:16px;border:0;background:var(--card);border-radius:12px;min-height:42px;padding:0 14px;font-weight:800;cursor:pointer;box-shadow:0 3px 0 var(--line)}
+.lg .av.xl{margin:0 auto 10px;width:96px;height:96px;font-size:32px;box-shadow:0 0 0 5px var(--card)}
+.dots{display:flex;gap:16px;justify-content:center;margin:22px 0 8px}
+.dots i{width:16px;height:16px;border-radius:50%;border:2.5px solid var(--hot);transition:background .15s}
 .dots i.on{background:var(--hot)}
+.dots.ok i{background:#2ED5A0;border-color:#2ED5A0}
 .shake{animation:sh .35s}@keyframes sh{25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
-.pad{display:grid;grid-template-columns:repeat(3,76px);gap:12px;justify-content:center}
-.pad button{height:64px;border:0;border-radius:20px;background:var(--card);font:600 26px Fredoka,sans-serif;box-shadow:0 4px 0 var(--line);cursor:pointer}
-.pad button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
-.link{background:none;border:0;color:var(--mute);font-weight:800;cursor:pointer;margin-top:16px;min-height:44px}
+.pad{display:grid;grid-template-columns:repeat(3,74px);gap:14px 24px;justify-content:center;margin-top:8px}
+.pad button{width:74px;height:74px;border:0;border-radius:50%;background:var(--tint);color:var(--ink);font:600 28px Fredoka,sans-serif;cursor:pointer;transition:transform .1s,background .1s}
+.pad button:active{background:var(--hot);color:#fff;transform:scale(.93)}
+.pad button.del{background:none;font-size:26px}
+.hint{display:inline-block;margin-top:6px;background:#FFD23F;color:#4A3500;font-weight:800;font-size:13px;padding:3px 12px;border-radius:99px}
 .err{color:#e5484d;font-weight:800;min-height:24px}
+.tag.prog{background:light-dark(#DCEFFF,#2F4C7A);color:light-dark(#0B4F8A,#CFE6FF)}
+.task.prog .box>span{border-style:dashed;border-color:#3BB8FF;background:color-mix(in srgb,#3BB8FF 22%,transparent)}
+.tools{display:flex;gap:8px;justify-content:flex-end;margin:0 0 10px;flex-wrap:wrap}
+.tool{min-height:40px;padding:0 12px;border-radius:12px;border:2px solid var(--line);background:var(--card);font:800 13px Nunito,sans-serif;cursor:pointer}
+.tool[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.mv{display:flex;gap:6px;flex:none}
+.mv button{width:40px;height:40px;border-radius:12px;border:0;background:var(--tint);font:800 18px Nunito,sans-serif;cursor:pointer}
+.day.add{border:2px dashed var(--line);background:none;box-shadow:none;color:var(--mute)}
+.seg{display:flex;background:var(--soft);border-radius:14px;padding:4px;gap:4px}
+.seg button{flex:1;min-height:42px;border:0;border-radius:11px;background:none;font:800 14px Nunito,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--hot);color:#fff}
+.copytxt{width:100%;min-height:240px;max-height:55vh;white-space:pre;border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:12px;font:700 14px/1.5 Nunito,sans-serif;color:var(--ink);resize:vertical}
+.trow{display:flex;gap:10px;align-items:center;padding:8px 0;border-top:1.5px dashed var(--line)}
+.trow:first-of-type{border-top:0}
+.trow div{flex:1}
+.trow small{display:block;color:var(--mute);font-weight:800;font-size:12px}
 .mini{flex:none;border:0;background:var(--soft);border-radius:10px;min-height:36px;min-width:36px;padding:0 10px;font:800 13px Nunito,sans-serif;cursor:pointer}
 .snote{font-size:14px;color:var(--mute);font-weight:700;white-space:pre-wrap;margin-top:2px}
 .ta{width:100%;min-height:120px;border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:10px 12px;font:700 16px/1.5 Nunito,sans-serif;color:var(--ink);resize:vertical}
 .mrow{display:flex;gap:8px;margin:8px 0}
 /* header */
+.band{background:var(--band);color:#fff;border-radius:26px;padding:16px;box-shadow:0 6px 0 var(--hotd);margin-bottom:4px}
 .top{display:flex;align-items:center;gap:12px}
 .top h1{font-size:clamp(24px,6vw,32px);line-height:1.1;flex:1}
+.band .sub{color:rgba(255,255,255,.85)}
 .me{border:0;background:none;padding:0;cursor:pointer;border-radius:50%}
-.hero{display:flex;gap:16px;align-items:center;background:var(--card);border-radius:24px;padding:14px 16px;margin:14px 0 4px;box-shadow:0 6px 0 var(--line)}
-.ring{flex:none;width:76px;height:76px;position:relative}
+.me .av{box-shadow:0 0 0 3px #fff}
+.hero{display:flex;gap:14px;align-items:center;background:rgba(255,255,255,.17);border-radius:20px;padding:12px 14px;margin-top:14px}
+.ring{flex:none;width:72px;height:72px;position:relative}
 .ring svg{width:100%;height:100%;transform:rotate(-90deg)}
 .ring circle{transition:stroke-dashoffset .5s ease}
-.ring b{position:absolute;inset:0;display:grid;place-items:center;font:600 19px Fredoka,sans-serif}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font:600 18px Fredoka,sans-serif}
 .hero h2{font-size:20px;line-height:1.15}
-.hero p{margin:2px 0 0;color:var(--mute);font-weight:700;font-size:15px}
-.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--mute);margin-top:6px}
-.live i{width:8px;height:8px;border-radius:50%;background:#C9B8D6}.live.on i{background:#2ED5A0}
+.hero p{margin:2px 0 0;color:rgba(255,255,255,.92);font-weight:700;font-size:15px}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:#fff;margin-top:6px}
+.live i{width:8px;height:8px;border-radius:50%;background:rgba(255,255,255,.6)}.live.on i{background:#7CFFC4}
 .tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;background:var(--bg);padding:10px 0;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
-.tabs button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:15px;background:var(--card);font:600 15px Fredoka,sans-serif;cursor:pointer;box-shadow:0 4px 0 var(--line)}
+.tabs button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:15px;background:var(--tint);font:600 15px Fredoka,sans-serif;cursor:pointer;box-shadow:0 4px 0 var(--line)}
 .tabs button[aria-selected=true]{background:var(--hot);color:#fff;box-shadow:0 4px 0 var(--hotd)}
 .chips{display:flex;gap:8px;overflow-x:auto;padding:2px 2px 12px;scrollbar-width:none}
 .chips::-webkit-scrollbar{display:none}
 .chip{flex:none;min-height:38px;padding:0 13px;border-radius:99px;border:2px solid var(--line);background:var(--card);font:800 13px Nunito,sans-serif;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
 .chip .dot{width:10px;height:10px;border-radius:50%;background:var(--c)}
 .chip[aria-pressed=true]{border-color:var(--ink);background:var(--ink);color:var(--bg)}
-.card{background:var(--card);border-radius:22px;padding:14px 14px 8px;margin-bottom:14px;box-shadow:0 5px 0 var(--line)}
+.card{background:color-mix(in srgb,var(--c,var(--card)) 9%,var(--card));border-top:6px solid var(--c,var(--card));border-radius:22px;padding:14px 14px 8px;margin-bottom:14px;box-shadow:0 5px 0 var(--line)}
 .ph{display:flex;align-items:center;gap:10px}
 .ph h3{font-size:18px;flex:1;line-height:1.2}
 .cnt{font-weight:800;font-size:14px;color:var(--mute);white-space:nowrap}
@@ -172,10 +198,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 <div id="login" class="login" hidden></div>
 <div id="app" hidden>
 <div class="wrap">
-<div class="top"><div style="flex:1"><p class="sub">DoAD · Admin Workshop · 12/2 – 12/6</p><h1 id="hello">Hi!</h1></div><button class="me" id="meBtn" aria-label="My account"></button></div>
-<section class="hero">
-<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="var(--soft)" stroke-width="12"/><circle id="arc" cx="50" cy="50" r="42" fill="none" stroke="var(--hot)" stroke-width="12" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg><b id="pct">0%</b></div>
+<section class="band">
+<div class="top"><div style="flex:1"><p class="sub">DoAD · Admin Workshop · 12/2 – 12/6</p><h1 id="hello">Hi!</h1></div><button class="me" id="meBtn" aria-label="My account and theme"></button></div>
+<div class="hero">
+<div class="ring"><svg viewBox="0 0 100 100"><circle cx="50" cy="50" r="42" fill="none" stroke="rgba(255,255,255,.3)" stroke-width="12"/><circle id="arc" cx="50" cy="50" r="42" fill="none" stroke="#fff" stroke-width="12" stroke-linecap="round" stroke-dasharray="263.9" stroke-dashoffset="263.9"/></svg><b id="pct">0%</b></div>
 <div><h2 id="headline">Let's get it done</h2><p id="count"></p><span class="live" id="live"><i></i><span>Connecting…</span></span></div>
+</div>
 </section>
 <nav class="tabs" id="tabs"></nav>
 <main id="view"></main>
@@ -189,10 +217,13 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 const URL_="https://uegrjnzadeylrlphxqgf.supabase.co";
 const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVlZ3JqbnphZGV5bHJscGh4cWdmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzExNTcsImV4cCI6MjExMTgwNzE1N30.sucrAePnQoC8sypmQZ_24_bYxKhce3nTyQMrTzCpFAo";
 const sb=supabase.createClient(URL_,KEY,{auth:{persistSession:false}});
-const S={token:null,me:null,members:[],items:[],days:[],activity:[],tab:"mine",filt:"all",hide:false,afilt:"all",day:null};
+const LS={get(k,d){try{return localStorage.getItem(k)??d}catch(e){return d}},set(k,v){try{localStorage.setItem(k,v)}catch(e){}}};
+function applyTheme(v){if(v==="light"||v==="dark")document.documentElement.dataset.theme=v;else delete document.documentElement.dataset.theme}
+applyTheme(LS.get("doad_theme","auto"));
+const S={token:null,me:null,members:[],items:[],trash:[],days:[],activity:[],reo:false,tab:"mine",filt:"all",hide:false,afilt:"all",day:null};
 const PAL=["#FF6FAE","#2ED5A0","#3BB8FF","#FFC93C","#A97BFF","#FF9F5A","#FF5A5F","#7ED957","#F06DE0","#22D3EE","#C9B8D6","#FFA62B"];
 const DUE=[["","No due day"],["2026-12-02","Wed 12/2"],["2026-12-03","Thu 12/3"],["2026-12-04","Fri 12/4"],["2026-12-05","Sat 12/5"],["2026-12-06","Sun 12/6"],["wk","Weekend"]];
-const ERR={bad_login:"Name or PIN is incorrect",pin_default:"Pick something other than 0000",name_taken:"That name is already used",pin_change_required:"Please set your new PIN first",bad_pin:"Wrong PIN",locked:"Too many tries — wait 5 minutes",not_allowed:"You don't have permission for that",pin_format:"PIN must be 4 digits",last_admin:"There must be at least one admin",title_required:"Please add a title",name_required:"Please add a name",cant_remove_self:"You can't remove yourself",not_found:"That item no longer exists",not_signed_in:"Please sign in again"};
+const ERR={day_not_empty:"Move or delete that day's events first",bad_login:"Name or PIN is incorrect",pin_default:"Pick something other than 0000",name_taken:"That name is already used",pin_change_required:"Please set your new PIN first",bad_pin:"Wrong PIN",locked:"Too many tries — wait 5 minutes",not_allowed:"You don't have permission for that",pin_format:"PIN must be 4 digits",last_admin:"There must be at least one admin",title_required:"Please add a title",name_required:"Please add a name",cant_remove_self:"You can't remove yourself",not_found:"That item no longer exists",not_signed_in:"Please sign in again"};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const col=c=>/^#[0-9a-f]{6}$/i.test(c||"")?c:"#C9B8D6";
@@ -214,8 +245,8 @@ const store={get(){try{return localStorage.getItem("doad_tok")}catch(e){return n
 async function load(which){
   const q=[];
   if(!which||which==="members")q.push(sb.from("members").select("id,name,color,role,last_active,created_at,must_change").order("created_at").then(r=>{if(!r.error)S.members=r.data}));
-  if(!which||which==="items")q.push(sb.from("items").select("*").eq("deleted",false).order("sort").then(r=>{if(!r.error)S.items=r.data}));
-  if(!which||which==="days")q.push(sb.from("days").select("*").order("day").then(r=>{if(!r.error)S.days=r.data}));
+  if(!which||which==="items"){q.push(sb.from("items").select("*").eq("deleted",false).order("sort").then(r=>{if(!r.error)S.items=r.data}));q.push(sb.from("items").select("id,kind,title,updated_by,updated_at").eq("deleted",true).order("updated_at",{ascending:false}).limit(30).then(r=>{if(!r.error)S.trash=r.data}))}
+  if(!which||which==="days")q.push(sb.from("days").select("*").eq("hidden",false).order("day").then(r=>{if(!r.error)S.days=r.data}));
   if(!which||which==="activity")q.push(sb.from("activity").select("*").order("created_at",{ascending:false}).limit(200).then(r=>{if(!r.error)S.activity=r.data}));
   await Promise.all(q);
 }
@@ -225,47 +256,50 @@ function realtime(){
 }
 
 /* ---------- login ---------- */
-let mode="login",pin="",first="",lname="";
-function padHtml(title,sub,top){return`<div class="pinbox">${top}<h1 style="font-size:30px;margin-top:10px">${title}</h1><p class="sub">${sub}</p><div class="dots" id="dots">${[0,1,2,3].map(i=>`<i class="${i<pin.length?"on":""}"></i>`).join("")}</div><p class="err" id="perr"></p><div class="pad">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>k===""?"<span></span>":`<button type="button" data-k="${k}" aria-label="${k==="⌫"?"Delete":k}">${k}</button>`).join("")}</div>`}
+let mode="name",pin="",first="",lname=LS.get("doad_last",""),who=null;
+const greet=()=>{const h=new Date().getHours();return h<12?"Good morning":h<18?"Good afternoon":"Good evening"};
+const padH=()=>`<div class="dots" id="dots">${[0,1,2,3].map(i=>`<i class="${i<pin.length?"on":""}"></i>`).join("")}</div><p class="err" id="perr"></p><div class="pad">${[1,2,3,4,5,6,7,8,9].map(k=>`<button type="button" data-k="${k}">${k}</button>`).join("")}<span></span><button type="button" data-k="0">0</button><button type="button" class="del" data-k="⌫" aria-label="Delete">⌫</button></div>`;
 function loginView(msg){
   const L=$("#login");$("#app").hidden=true;L.hidden=false;pin="";
-  if(mode==="login"){
-    L.innerHTML=padHtml("Welcome back!","Type your name, then your 4-digit PIN",`<p class="sub">DoAD · Admin Workshop</p><label class="f" style="text-align:left;margin-top:14px"><span>Your name</span><input id="lName" value="${esc(lname)}" autocomplete="username" autocapitalize="words" placeholder="e.g. LamoyeA"></label>`)+`<p class="sub" style="margin-top:14px">First time? Your PIN is 0000</p></div>`;
+  if(mode==="name"){
+    L.innerHTML=`<div class="lg"><div class="logo">🌸</div><p class="sub">DoAD · Admin Workshop</p><h1>Welcome back!</h1><p class="sub">Sign in with your name</p><form id="nameF" novalidate><label class="f"><span>Your name</span><input id="lName" value="${esc(lname)}" placeholder="FirstL" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" enterkeyhint="go"></label><p class="err" id="perr"></p><button class="bigbtn" type="submit">Continue</button></form></div>`;
+  }else if(mode==="pin"){
+    L.innerHTML=`<button class="back" data-back>← Not you?</button><div class="lg">${av(who,"xl")}<p class="sub">${greet()},</p><h1>${esc(who.name)}</h1>${who.must_change?'<span class="hint">First time? Your PIN is 0000</span>':'<p class="sub">Enter your 4-digit PIN</p>'}${padH()}</div>`;
   }else{
-    const m=S.me;
-    L.innerHTML=padHtml(mode==="new1"?`Hi ${esc(m.name)}! 👋`:"Confirm your PIN",mode==="new1"?"Create your own 4-digit PIN":"Type the same PIN again",av(m,"xl"))+`<button class="link" data-cancelset>← Use a different name</button></div>`;
+    L.innerHTML=`<button class="back" data-back>← Not you?</button><div class="lg">${av(S.me,"xl")}<h1>${mode==="new1"?"Create your PIN":"Type it again"}</h1><p class="sub">${mode==="new1"?"Pick 4 digits you'll remember":"Just to make sure it matches"}</p>${padH()}</div>`;
   }
   if(msg)$("#perr").textContent=msg;
 }
 function shake(msg){pin="";const d=$("#dots");d.classList.remove("shake");void d.offsetWidth;d.classList.add("shake");d.querySelectorAll("i").forEach(i=>i.classList.remove("on"));$("#perr").textContent=msg||""}
 function needPin(){mode="new1";first="";loginView()}
-$("#login").addEventListener("input",e=>{if(e.target.id==="lName")lname=e.target.value});
+$("#login").addEventListener("submit",e=>{e.preventDefault();lname=$("#lName").value.trim();const m=S.members.find(x=>x.name.toLowerCase()===lname.toLowerCase());if(!lname){$("#perr").textContent="Type your name first";return}if(!m){$("#perr").textContent="We couldn't find that name. Use FirstL, like JackeeG.";return}LS.set("doad_last",m.name);lname=m.name;who=m;mode="pin";loginView()});
 $("#login").addEventListener("click",async e=>{
-  if(e.target.closest("[data-cancelset]")){signOut(true);return}
+  if(e.target.closest("[data-back]")){if(S.token)signOut(true);else{mode="name";loginView()}return}
   const k=e.target.closest("[data-k]");if(!k)return;
   if(k.dataset.k==="⌫")pin=pin.slice(0,-1);else if(pin.length<4)pin+=k.dataset.k;
   document.querySelectorAll("#dots i").forEach((d,i)=>d.classList.toggle("on",i<pin.length));
   if(pin.length<4)return;
   const p=pin;
-  if(mode==="login"){
-    if(!lname.trim()){shake("Type your name first");$("#lName").focus();return}
-    try{const r=await rpc("login_name",{p_name:lname.trim(),p_pin:p});S.token=r.token;S.me=r.member;store.set(r.token);if(r.member.must_change){needPin();return}startApp()}catch(err){shake(err.message)}
+  if(mode==="pin"){
+    try{const r=await rpc("login_name",{p_name:who.name,p_pin:p});S.token=r.token;S.me=r.member;store.set(r.token);if(r.member.must_change){needPin();return}mode="name";startApp()}catch(err){shake(err.message==="Name or PIN is incorrect"?"Wrong PIN — try again":err.message)}
   }else if(mode==="new1"){
     if(p==="0000"){shake("Pick something other than 0000");return}
     first=p;mode="new2";loginView();
-  }else{
+  }else if(mode==="new2"){
     if(p!==first){mode="new1";first="";loginView("PINs didn't match — try again");return}
-    try{S.me=await rpc("set_first_pin",{p_token:S.token,p_new:p});mode="login";first="";startApp();toast("PIN set! Welcome 🎉")}catch(err){mode="new1";loginView(err.message)}
+    $("#dots").classList.add("ok");
+    try{S.me=await rpc("set_first_pin",{p_token:S.token,p_new:p});setTimeout(()=>{mode="name";first="";startApp();toast("PIN set — welcome! 🎉")},450)}catch(err){mode="new1";loginView(err.message)}
   }
 });
-document.addEventListener("keydown",e=>{if(!$("#login").hidden&&e.target.id!=="lName"&&/^[0-9]$|^Backspace$/.test(e.key)){const b=document.querySelector(`[data-k="${e.key==="Backspace"?"⌫":e.key}"]`);b&&b.click()}if(e.key==="Escape")closeSheet()});
-function signOut(silent){if(S.token)sb.rpc("logout",{p_token:S.token});S.token=null;S.me=null;store.set(null);closeSheet();mode="login";loginView();if(silent!==true)toast("Signed out")}
+document.addEventListener("keydown",e=>{if(!$("#login").hidden&&mode!=="name"&&/^[0-9]$|^Backspace$/.test(e.key)){const b=document.querySelector(`[data-k="${e.key==="Backspace"?"⌫":e.key}"]`);b&&b.click()}if(e.key==="Escape")closeSheet()});
+function signOut(silent){if(S.token)sb.rpc("logout",{p_token:S.token});S.token=null;S.me=null;store.set(null);closeSheet();mode="name";loginView();if(silent!==true)toast("Signed out")}
 
 /* ---------- app shell ---------- */
 function startApp(){$("#login").hidden=true;$("#app").hidden=false;if(!S.day)S.day=(S.days.find(d=>d.day>=TODAY)||S.days[0]||{}).day;render()}
 const TABS=[["mine","🙋 Mine"],["tasks","✅ Tasks"],["sched","🗓 Schedule"],["bring","🎒 Bring"],["act","⚡ Activity"],["users","👥 Users"]];
+let GL={};
 function render(){
-  if(!S.me)return;
+  if(!S.me)return;GL={};
   $("#hello").textContent="Hi, "+S.me.name+"!";$("#meBtn").innerHTML=av(S.me,"l");
   const tasks=S.items.filter(i=>i.kind==="task"),dn=tasks.filter(t=>t.status==="done").length,r=tasks.length?dn/tasks.length:0;
   $("#arc").style.strokeDashoffset=263.9*(1-r);$("#pct").textContent=Math.round(r*100)+"%";$("#count").textContent=`${dn} of ${tasks.length} team tasks done`;
@@ -275,59 +309,106 @@ function render(){
   $("#view").innerHTML={mine:vMine,tasks:vTasks,sched:vSched,bring:vBring,act:vAct,users:vUsers}[S.tab]();
 }
 const dueKey=t=>t.due==="wk"?"2026-12-05":(t.due||"9999");
-const sortT=a=>a.slice().sort((x,y)=>dueKey(x).localeCompare(dueKey(y))||x.sort-y.sort);
+const byDue=a=>a.slice().sort((x,y)=>dueKey(x).localeCompare(dueKey(y))||x.sort-y.sort);
+const bySort=a=>a.slice().sort((x,y)=>x.sort-y.sort);
+const RN=n=>["i","ii","iii","iv","v","vi","vii","viii","ix","x","xi","xii","xiii","xiv","xv"][n]||String(n+1);
 function dueTag(t){if(!t.due)return"";const k=dueKey(t);let c="";if(t.status!=="done"){if(k===TODAY)c="today";else if(k<TODAY)c="late"}return`<span class="tag ${c}">${c==="today"?"Due today":c==="late"?"Late · "+dlab(t.due):"📅 "+dlab(t.due)}</span>`}
-function taskRow(t,c){
-  const done=t.status==="done",by=mem(t.done_by),ed=mem(t.updated_by);
+const ownersTag=t=>t.everyone?'<span class="tag">👥 Everyone</span>':t.owners.length?`<span class="stack">${t.owners.map(id=>av(mem(id),"s")).join("")}</span>`:(t.kind==="task"?'<span class="tag">Unassigned</span>':"");
+const mvH=(g,id)=>S.reo&&can("editor")?`<span class="mv"><button data-mv="up" data-g="${g}" data-id="${id}" aria-label="Move up">↑</button><button data-mv="dn" data-g="${g}" data-id="${id}" aria-label="Move down">↓</button></span>`:"";
+const tools=(copy)=>`<div class="tools"><button class="tool" data-copy="${copy}">📋 Copy as text</button>${can("editor")?`<button class="tool" data-reo aria-pressed="${S.reo}">↕ ${S.reo?"Done reordering":"Reorder"}</button>`:""}</div>`;
+function taskRow(t,c,g){
+  const done=t.status==="done",prog=t.status==="doing",by=mem(t.done_by),ed=mem(t.updated_by);
   const recent=!done&&ed&&t.updated_at&&(Date.now()-new Date(t.updated_at))<864e5&&t.updated_at!==t.created_at;
-  const owners=t.everyone?'<span class="tag">👥 Everyone</span>':t.owners.length?`<span class="stack">${t.owners.map(id=>av(mem(id),"s")).join("")}</span>`:'<span class="tag">Unassigned</span>';
   const subs=t.subitems.length?`<span class="tag">☑ ${t.subitems.filter(s=>s.done).length}/${t.subitems.length}</span>`:"";
-  return`<div class="task ${done?"done":""}" style="--c:${col(c)}"><button class="box" data-chk="${t.id}" aria-pressed="${done}" aria-label="${done?"Uncheck":"Check off"}"><span>${tick}</span>${done&&by?av(by,"s"):""}</button><button class="tb" data-open="${t.id}"><span class="tt">${esc(t.title)}</span><span class="meta">${done&&by?`<span>✓ ${esc(by.name)} · ${rel(t.done_at)}</span>`:dueTag(t)}${owners}${subs}${t.notes?"<span>📝</span>":""}${t.link?"<span>🔗</span>":""}${recent?`<span class="edit" style="--c:${col(ed.color)}">${av(ed,"s")}edited ${rel(t.updated_at)}</span>`:""}</span></button></div>`;
+  return`<div class="task ${done?"done":prog?"prog":""}" style="--c:${col(c)}"><button class="box" data-chk="${t.id}" aria-pressed="${done}" aria-label="${done?"Uncheck":"Check off"}"><span>${tick}</span>${done&&by?av(by,"s"):""}</button><button class="tb" data-open="${t.id}"><span class="tt">${esc(t.title)}</span><span class="meta">${done&&by?`<span>✓ ${esc(by.name)} · ${rel(t.done_at)}</span>`:(prog?'<span class="tag prog">🔄 In progress</span>':"")+dueTag(t)}${ownersTag(t)}${subs}${t.notes?"<span>📝</span>":""}${t.link?"<span>🔗</span>":""}${recent?`<span class="edit" style="--c:${col(ed.color)}">${av(ed,"s")}edited ${rel(t.updated_at)}</span>`:""}</span></button>${g?mvH(g,t.id):""}</div>`;
 }
-function group(title,head,list,c,preset){
-  const dn=list.filter(t=>t.status==="done").length,rows=sortT(list).filter(t=>!(S.hide&&t.status==="done"));
-  return`<div class="card" style="--c:${col(c)}"><div class="ph">${head}<h3>${esc(title)}</h3><span class="cnt">${dn}/${list.length}${list.length&&dn===list.length?" ⭐":""}</span></div><div class="bar"><i style="width:${list.length?dn/list.length*100:0}%"></i></div>${rows.map(t=>taskRow(t,c)).join("")||'<p class="empty">Nothing here ✨</p>'}${can("editor")?`<button class="add" data-new="task" data-preset="${esc(preset||"")}">+ Add task</button>`:""}</div>`;
+function group(title,head,list,c,preset,manual){
+  const g="g"+Object.keys(GL).length;
+  const dn=list.filter(t=>t.status==="done").length,rows=(manual?bySort:byDue)(list).filter(t=>!(S.hide&&t.status==="done"));
+  if(manual)GL[g]=rows.map(t=>t.id);
+  return`<div class="card" style="--c:${col(c)}"><div class="ph">${head}<h3>${esc(title)}</h3><span class="cnt">${dn}/${list.length}${list.length&&dn===list.length?" ⭐":""}</span></div><div class="bar"><i style="width:${list.length?dn/list.length*100:0}%"></i></div>${rows.map(t=>taskRow(t,c,manual?g:null)).join("")||'<p class="empty">Nothing here ✨</p>'}${can("editor")&&!S.reo?`<button class="add" data-new="task" data-preset="${esc(preset||"")}">+ Add task</button>`:""}</div>`;
 }
+function evMine(e){return`<button class="act" data-open="${e.id}"><span class="node" style="width:38px;height:38px;font-size:17px;box-shadow:none">${esc(e.emoji||"•")}</span><p><b>${esc(e.title)}</b><small>${dlab(e.day)}${e.time_label?" · "+esc(e.time_label):""}</small></p></button>`}
 function vMine(){
   const mine=S.items.filter(i=>i.kind==="task"&&(i.everyone||i.owners.includes(S.me.id)));
+  const ev=S.items.filter(i=>i.kind==="event"&&(i.everyone||i.owners.includes(S.me.id))).sort((a,b)=>(a.day||"").localeCompare(b.day||"")||a.sort-b.sort);
   const recent=S.activity.filter(a=>a.member_id===S.me.id).slice(0,5);
-  return group("My tasks",av(S.me),mine,S.me.color,S.me.id)+`<div class="card"><h3 style="font-size:18px">My recent activity</h3>${recent.map(actRow).join("")||'<p class="empty">Nothing yet — check something off!</p>'}</div>`;
+  return group("My tasks",av(S.me),mine,S.me.color,S.me.id,false)+(ev.length?`<div class="card" style="--c:${col(S.me.color)}"><h3 style="font-size:18px">My schedule</h3>${ev.map(evMine).join("")}</div>`:"")+`<div class="card"><h3 style="font-size:18px">My recent activity</h3>${recent.map(actRow).join("")||'<p class="empty">Nothing yet — check something off!</p>'}</div>`;
 }
 function vTasks(){
   const T=S.items.filter(i=>i.kind==="task");
   const chips=`<div class="chips"><button class="chip" data-f="all" aria-pressed="${S.filt==="all"}">All</button>${S.members.map(m=>`<button class="chip" style="--c:${col(m.color)}" data-f="${m.id}" aria-pressed="${S.filt===m.id}"><span class="dot"></span>${esc(m.name)}</button>`).join("")}<button class="chip" data-f="everyone" aria-pressed="${S.filt==="everyone"}">👥 Everyone</button><button class="chip" data-f="none" aria-pressed="${S.filt==="none"}">Unassigned</button><button class="chip" data-hide aria-pressed="${S.hide}">Hide done</button></div>`;
   let out="";
-  for(const m of S.members){if(S.filt!=="all"&&S.filt!==m.id)continue;const l=T.filter(t=>t.owners.includes(m.id));if(l.length||S.filt===m.id)out+=group(m.name,av(m),l,m.color,m.id)}
-  if(S.filt==="all"||S.filt==="everyone")out+=group("Everyone",'<span class="av" style="--c:#FF5A5F">👥</span>',T.filter(t=>t.everyone),"#FF5A5F","everyone");
-  if(S.filt==="all"||S.filt==="none")out+=group("Unassigned",'<span class="av" style="--c:#C9B8D6">?</span>',T.filter(t=>!t.everyone&&!t.owners.length),"#C9B8D6","");
-  return chips+out;
+  for(const m of S.members){if(S.filt!=="all"&&S.filt!==m.id)continue;const l=T.filter(t=>t.owners.includes(m.id));if(l.length||S.filt===m.id)out+=group(m.name,av(m),l,m.color,m.id,true)}
+  if(S.filt==="all"||S.filt==="everyone")out+=group("Everyone",'<span class="av" style="--c:#FF5A5F">👥</span>',T.filter(t=>t.everyone),"#FF5A5F","everyone",true);
+  if(S.filt==="all"||S.filt==="none")out+=group("Unassigned",'<span class="av" style="--c:#C9B8D6">?</span>',T.filter(t=>!t.everyone&&!t.owners.length),"#C9B8D6","",true);
+  return chips+tools("tasks")+out;
 }
 function vSched(){
-  if(!S.days.length)return'<p class="empty">No days yet</p>';
+  const addDay=can("editor")?`<button class="day add" data-dayadd aria-label="Add a day">＋<b>Day</b></button>`:"";
+  if(!S.days.length)return`<div class="days">${addDay}</div><p class="empty">No days yet</p>`;
   const d=S.days.find(x=>x.day===S.day)||S.days[0];S.day=d.day;
-  const ev=S.items.filter(i=>i.kind==="event"&&i.day===d.day).sort((a,b)=>a.sort-b.sort);
+  const ev=bySort(S.items.filter(i=>i.kind==="event"&&i.day===d.day));GL.ev=ev.map(e=>e.id);
   const x=new Date(d.day+"T12:00");
-  return`<div class="days">${S.days.map(y=>{const z=new Date(y.day+"T12:00");return`<button class="day ${y.day===TODAY?"now":""}" data-day="${y.day}" aria-pressed="${y.day===d.day}">${z.toLocaleDateString(undefined,{weekday:"short"})}<b>${z.getDate()}</b></button>`}).join("")}</div>
+  return`<div class="days">${S.days.map(y=>{const z=new Date(y.day+"T12:00");return`<button class="day ${y.day===TODAY?"now":""}" data-day="${y.day}" aria-pressed="${y.day===d.day}">${z.toLocaleDateString(undefined,{weekday:"short"})}<b>${z.getDate()}</b></button>`}).join("")}${addDay}</div>
   <div class="focus"><div><small>${x.toLocaleDateString(undefined,{weekday:"long"})} ${x.getMonth()+1}/${x.getDate()} · Main focus</small><h2>${esc(d.focus||"—")}</h2>${d.prayer?'<span class="pr">🙏 Prayer relay every 3 hours</span>':""}</div>${can("editor")?`<button data-dayedit="${d.day}" aria-label="Edit day">✏️</button>`:""}</div>
-  <ol class="tl">${ev.map(e=>{const ed=mem(e.updated_by);const recent=ed&&(Date.now()-new Date(e.updated_at))<864e5&&e.updated_at!==e.created_at;return`<li class="ev"><span class="node">${esc(e.emoji||"•")}</span><button class="eb" data-open="${e.id}">${e.time_label?`<span class="t">${esc(e.time_label)}</span>`:""}<h3>${esc(e.title)}</h3>${e.notes?`<p>${esc(e.notes)}</p>`:""}<span class="meta">${e.who?`<span class="tag">👤 ${esc(e.who)}</span>`:""}${e.location?`<span class="tag">📍 ${esc(e.location)}</span>`:""}${recent?`<span class="edit" style="--c:${col(ed.color)}">${av(ed,"s")}edited ${rel(e.updated_at)}</span>`:""}</span></button></li>`}).join("")}</ol>
-  ${can("editor")?`<button class="add" data-new="event">+ Add event</button>`:""}`;
+  ${tools("sched")}
+  <ol class="tl">${ev.map(e=>{const ed=mem(e.updated_by);const recent=ed&&(Date.now()-new Date(e.updated_at))<864e5&&e.updated_at!==e.created_at;return`<li class="ev"><span class="node">${esc(e.emoji||"•")}</span><button class="eb" data-open="${e.id}">${e.time_label?`<span class="t">${esc(e.time_label)}</span>`:""}<h3>${esc(e.title)}</h3>${e.notes?`<p>${esc(e.notes)}</p>`:""}<span class="meta">${ownersTag(e)}${e.who?`<span class="tag">👤 ${esc(e.who)}</span>`:""}${e.location?`<span class="tag">📍 ${esc(e.location)}</span>`:""}${recent?`<span class="edit" style="--c:${col(ed.color)}">${av(ed,"s")}edited ${rel(e.updated_at)}</span>`:""}</span></button>${mvH("ev",e.id)}</li>`}).join("")}</ol>
+  ${can("editor")&&!S.reo?`<button class="add" data-new="event">+ Add event</button>`:""}`;
 }
 function vBring(){
-  const B=S.items.filter(i=>i.kind==="bring").sort((a,b)=>a.sort-b.sort),I=S.items.filter(i=>i.kind==="info").sort((a,b)=>a.sort-b.sort);
-  return`<h2 class="sec">What to bring</h2><div class="grid">${B.map(b=>`<button class="it" data-open="${b.id}"><span>${esc(b.emoji||"📦")}</span><div>${esc(b.title)}<small>${esc(b.notes||(b.required?"":"Optional"))}${b.notes&&!b.required?" · Optional":""}</small></div></button>`).join("")}</div>${can("editor")?`<button class="add" data-new="bring">+ Add item</button>`:""}
-  <div class="card" style="margin-top:14px"><h2 class="sec">Food notes</h2>${I.map(n=>`<button class="note" data-open="${n.id}"><span>${esc(n.title)}</span><b>${esc(n.notes)}</b></button>`).join("")}${can("editor")?`<button class="add" data-new="info">+ Add note</button>`:""}</div>`;
+  const B=bySort(S.items.filter(i=>i.kind==="bring")),I=bySort(S.items.filter(i=>i.kind==="info"));GL.br=B.map(b=>b.id);GL.inf=I.map(n=>n.id);
+  const bRow=b=>S.reo?`<div class="trow"><span style="font-size:22px">${esc(b.emoji||"📦")}</span><div><b>${esc(b.title)}</b></div>${mvH("br",b.id)}</div>`:`<button class="it" data-open="${b.id}"><span>${esc(b.emoji||"📦")}</span><div>${esc(b.title)}<small>${esc(b.notes||(b.required?"":"Optional"))}${b.notes&&!b.required?" · Optional":""}</small></div></button>`;
+  return`${tools("bring")}<h2 class="sec">What to bring</h2>${S.reo?`<div class="card">${B.map(bRow).join("")}</div>`:`<div class="grid">${B.map(bRow).join("")}</div>`}${can("editor")&&!S.reo?`<button class="add" data-new="bring">+ Add item</button>`:""}
+  <div class="card" style="margin-top:14px"><h2 class="sec">Food notes</h2>${I.map(n=>S.reo?`<div class="trow"><div><b>${esc(n.title)}</b><small>${esc(n.notes)}</small></div>${mvH("inf",n.id)}</div>`:`<button class="note" data-open="${n.id}"><span>${esc(n.title)}</span><b>${esc(n.notes)}</b></button>`).join("")}${can("editor")&&!S.reo?`<button class="add" data-new="info">+ Add note</button>`:""}</div>`;
 }
-const ACT={checked:["✅","checked off"],unchecked:["↩️","unchecked"],created:["✨","added"],edited:["✏️","edited"],deleted:["🗑","deleted"],restored:["♻️","restored"],substep:["☑️","checked a sub-step in"],unsubstep:["↩️","unchecked a sub-step in"],day:["🗓","updated the focus for"],member_added:["👋","added member"],member_edited:["🎨","updated member"],member_removed:["👋","removed member"],pin_reset:["🔑","reset the PIN for"],subnote:["📝","added a sub-step note in"]};
+const ACT={checked:["✅","checked off"],unchecked:["↩️","unchecked"],created:["✨","added"],edited:["✏️","edited"],deleted:["🗑","deleted"],restored:["♻️","restored"],substep:["☑️","checked a sub-step in"],unsubstep:["↩️","unchecked a sub-step in"],day:["🗓","updated the focus for"],day_added:["🗓","added the day"],day_removed:["🗓","removed the day"],member_added:["👋","added member"],member_edited:["🎨","updated member"],member_removed:["👋","removed member"],pin_reset:["🔑","reset the PIN for"],subnote:["📝","added a sub-step note in"]};
 function actRow(a){const m=mem(a.member_id),[ic,verb]=ACT[a.action]||["•",a.action];const item=a.item_id&&S.items.find(i=>i.id===a.item_id);
   return`<button class="act" ${item?`data-open="${a.item_id}"`:""}>${av(m)}<p><b>${esc(m?m.name:"Someone")}</b> ${verb} <b>“${esc(a.item_title)}”</b>${a.detail?` <span style="color:var(--mute)">· ${esc(a.detail)}</span>`:""}<small>${rel(a.created_at)}</small></p><span class="ic">${ic}</span></button>`}
 function vAct(){
   const list=S.activity.filter(a=>S.afilt==="all"||a.member_id===S.afilt);
-  return`<div class="chips"><button class="chip" data-af="all" aria-pressed="${S.afilt==="all"}">Everyone</button>${S.members.map(m=>`<button class="chip" style="--c:${col(m.color)}" data-af="${m.id}" aria-pressed="${S.afilt===m.id}"><span class="dot"></span>${esc(m.name)}</button>`).join("")}</div><div class="card">${list.map(actRow).join("")||'<p class="empty">No activity yet</p>'}</div>`;
+  const trash=S.trash.length?`<div class="card" style="--c:#C9B8D6"><h3 style="font-size:18px">🗑 Recently deleted</h3>${S.trash.map(t=>{const m=mem(t.updated_by);return`<div class="trow"><div><b>${esc(t.title)}</b><small>${KIND[t.kind]||""} · deleted${m?" by "+esc(m.name):""} ${rel(t.updated_at)}</small></div>${can("editor")?`<button class="tool" data-restore="${t.id}">♻️ Restore</button>`:""}</div>`}).join("")}</div>`:"";
+  return`<div class="chips"><button class="chip" data-af="all" aria-pressed="${S.afilt==="all"}">Everyone</button>${S.members.map(m=>`<button class="chip" style="--c:${col(m.color)}" data-af="${m.id}" aria-pressed="${S.afilt===m.id}"><span class="dot"></span>${esc(m.name)}</button>`).join("")}</div>${trash}<div class="card">${list.map(actRow).join("")||'<p class="empty">No activity yet</p>'}</div>`;
 }
 function vUsers(){
   const T=S.items.filter(i=>i.kind==="task");
   return`<div class="card">${S.members.map(m=>{const l=T.filter(t=>t.owners.includes(m.id)),d=l.filter(t=>t.status==="done").length,checks=S.activity.filter(a=>a.member_id===m.id&&a.action==="checked").length;
   return`<button class="urow" data-user="${m.id}">${av(m,"l")}<div><b>${esc(m.name)}</b> <span class="role ${m.role}">${m.role}</span>${m.must_change?' <span class="role">🔑 PIN not set</span>':""}<small>${l.length?`${d}/${l.length} tasks done · `:""}${checks} check-offs · ${m.last_active?"Active "+rel(m.last_active):"Never signed in"}</small></div><span>›</span></button>`}).join("")}<button class="add" data-user="new">+ Add person</button></div>`;
+}
+
+/* ---------- copy as text ---------- */
+const nm=id=>(mem(id)||{}).name||"";
+const mark=t=>t.status==="done"?"✅":t.status==="doing"?"🔄":"▫️";
+function txtTasks(){
+  const T=S.items.filter(i=>i.kind==="task"),L=["📌 Action Items · DoAD Admin Workshop",""];
+  const sec=(h,l)=>{if(!l.length)return;L.push(h);bySort(l).forEach(t=>L.push(`- ${mark(t)} ${t.title}${t.due?` (${dlab(t.due)})`:""}${t.owners.length>1?` [${t.owners.map(nm).join(", ")}]`:""}`));L.push("")};
+  S.members.forEach(m=>sec("👤 "+m.name,T.filter(t=>t.owners.includes(m.id))));
+  sec("👥 Everyone",T.filter(t=>t.everyone));sec("❓ Unassigned",T.filter(t=>!t.everyone&&!t.owners.length));
+  L.push("✅ done · 🔄 in progress · ▫️ to do");return L.join("\n");
+}
+function txtSched(){
+  const L=["🗓 Workshop Schedule · DoAD",""];
+  S.days.forEach(d=>{const x=new Date(d.day+"T12:00");L.push(`🗓 ${x.getMonth()+1}/${x.getDate()} (${x.toLocaleDateString("en-US",{weekday:"short"})})`);if(d.focus)L.push(`🌟 Main Focus: ${d.focus}`);
+    bySort(S.items.filter(i=>i.kind==="event"&&i.day===d.day)).forEach((e,i)=>{const who=[...e.owners.map(nm),e.who].filter(Boolean).join(", ");L.push(`${RN(i)}. ${e.time_label?e.time_label+" ":""}${e.title}${who?` [${who}]`:""}`);e.notes.split("\n").map(s=>s.trim()).filter(Boolean).forEach(n=>L.push(`- ${n}`))});
+    if(d.prayer)L.push("🙏 Prayer relay every 3 hours");L.push("")});
+  return L.join("\n").trim();
+}
+function txtBring(){
+  const L=["🎒 What to Bring"];bySort(S.items.filter(i=>i.kind==="bring")).forEach(b=>L.push(`- ${b.title}${b.notes?` (${b.notes})`:""}${b.required?"":" (Optional)"}`));
+  L.push("","🍽 Food Notes");bySort(S.items.filter(i=>i.kind==="info")).forEach(n=>L.push(`- ${n.title}: ${n.notes}`));return L.join("\n");
+}
+function copySheet(kind){
+  const txt={tasks:txtTasks,sched:txtSched,bring:txtBring}[kind]();
+  openSheet(`<span class="kind">Copy as text</span><h2>${{tasks:"Action items",sched:"Schedule",bring:"Bring list"}[kind]}</h2><p class="sub" style="margin-bottom:8px">Ready to paste into your group chat. You can tweak it here first.</p><textarea class="copytxt" id="cpT">${esc(txt)}</textarea><div class="btns"><button class="btn" id="closeB">Close</button><button class="btn p" id="cpB">📋 Copy</button></div>`);
+  $("#closeB").onclick=closeSheet;
+  $("#cpB").onclick=async()=>{const t=$("#cpT");try{await navigator.clipboard.writeText(t.value);toast("Copied! Paste it anywhere 📋")}catch(e){t.focus();t.select();toast("Select all and copy")}};
+}
+async function move(g,id,dir){
+  const ids=(GL[g]||[]).slice(),i=ids.indexOf(id),j=dir==="up"?i-1:i+1;if(i<0||j<0||j>=ids.length)return;
+  [ids[i],ids[j]]=[ids[j],ids[i]];
+  const sorts=ids.map(x=>S.items.find(it=>it.id===x).sort).sort((a,b)=>a-b),base=sorts[0];
+  ids.forEach((x,k)=>{S.items.find(it=>it.id===x).sort=base+k});render();
+  try{await rpc("reorder",{p_token:S.token,p_ids:ids})}catch(e){toast(e.message);await load("items");render()}
 }
 
 /* ---------- interactions ---------- */
@@ -343,7 +424,7 @@ async function toggle(id){
 }
 document.addEventListener("click",e=>{
   const g=s=>e.target.closest(s);let b;
-  if(b=g("[data-tab]")){S.tab=b.dataset.tab;render();scrollTo({top:0});return}
+  if(b=g("[data-tab]")){S.tab=b.dataset.tab;S.reo=false;render();scrollTo({top:0});return}
   if(b=g("[data-chk]")){toggle(b.dataset.chk);return}
   if(b=g("[data-open]")){openItem(b.dataset.open);return}
   if(b=g("[data-f]")){S.filt=b.dataset.f;render();return}
@@ -351,6 +432,11 @@ document.addEventListener("click",e=>{
   if(b=g("[data-af]")){S.afilt=b.dataset.af;render();return}
   if(b=g("[data-day]")){S.day=b.dataset.day;render();return}
   if(b=g("[data-dayedit]")){dayEdit(b.dataset.dayedit);return}
+  if(g("[data-dayadd]")){dayEdit(null);return}
+  if(b=g("[data-copy]")){copySheet(b.dataset.copy);return}
+  if(g("[data-reo]")){S.reo=!S.reo;render();return}
+  if(b=g("[data-mv]")){move(b.dataset.g,b.dataset.id,b.dataset.mv);return}
+  if(b=g("[data-restore]")){(async()=>{try{await rpc("restore_item",{p_token:S.token,p_id:b.dataset.restore});await load("items");render();toast("Restored ♻️")}catch(err){toast(err.message)}})();return}
   if(b=g("[data-new]")){newItem(b.dataset.new,b.dataset.preset);return}
   if(b=g("[data-user]")){userEdit(b.dataset.user);return}
   if(g("#meBtn")){meSheet();return}
@@ -372,7 +458,7 @@ function openItem(id){
     body+=`<div class="row"><span class="tag">${{todo:"⏳ To do",doing:"🔄 In progress",done:"✅ Done"}[it.status]}</span>${dueTag(it)}</div><div class="lbl">Owners</div><div class="row">${it.everyone?'<span class="tag">👥 Everyone</span>':it.owners.length?it.owners.map(o=>{const m=mem(o);return m?`<span class="tag" style="display:inline-flex;gap:6px;align-items:center;padding-left:3px">${av(m,"s")}${esc(m.name)}</span>`:""}).join(""):'<span class="tag">Unassigned</span>'}</div>`;
     if(it.status==="done"&&by)body+=`<div class="row">${av(by,"s")}<b>Checked off by ${esc(by.name)}</b><span class="sub">· ${rel(it.done_at)}</span></div>`;
   }
-  if(it.kind==="event")body+=`<div class="row"><span class="tag">🗓 ${dlab(it.day)}</span>${it.time_label?`<span class="tag">⏰ ${esc(it.time_label)}</span>`:""}${it.who?`<span class="tag">👤 ${esc(it.who)}</span>`:""}${it.location?`<span class="tag">📍 ${esc(it.location)}</span>`:""}</div>`;
+  if(it.kind==="event")body+=`${it.owners.length||it.everyone?`<div class="lbl">People in charge</div><div class="row">${it.everyone?'<span class="tag">👥 Everyone</span>':it.owners.map(o=>{const m=mem(o);return m?`<span class="tag" style="display:inline-flex;gap:6px;align-items:center;padding-left:3px">${av(m,"s")}${esc(m.name)}</span>`:""}).join("")}</div>`:""}<div class="row"><span class="tag">🗓 ${dlab(it.day)}</span>${it.time_label?`<span class="tag">⏰ ${esc(it.time_label)}</span>`:""}${it.who?`<span class="tag">👤 ${esc(it.who)}</span>`:""}${it.location?`<span class="tag">📍 ${esc(it.location)}</span>`:""}</div>`;
   if(it.kind==="bring")body+=`<div class="row"><span class="tag">${it.required?"Required":"Optional"}</span></div>`;
   const NL=it.kind==="info"?"Details":"Notes";
   if(it.notes||can("editor"))body+=`<div class="lbl" style="display:flex;justify-content:space-between;align-items:center">${NL}${can("editor")?`<button type="button" class="mini" id="nEdit">${it.notes?"✏️ Edit":"＋ Add"}</button>`:""}</div><div id="nBox">${it.notes?`<div class="box2">${esc(it.notes)}</div>`:`<p class="sub">No ${NL.toLowerCase()} yet</p>`}</div>`;
@@ -401,12 +487,12 @@ function editItem(it){
   const f=(lab,html)=>`<label class="f"><span>${lab}</span>${html}</label>`;
   const inp=(id,v,ph="")=>`<input id="${id}" value="${esc(v)}" placeholder="${esc(ph)}" autocomplete="off">`;
   let h=f("Title",inp("fTitle",it.title,"What needs doing?"));
-  if(it.kind==="task"){
-    h+=`<div class="f"><span>Owners</span><div class="chips" id="fOwn" style="flex-wrap:wrap">${S.members.map(m=>`<button type="button" class="chip" style="--c:${col(m.color)}" data-o="${m.id}" aria-pressed="${E.owners.has(m.id)}"><span class="dot"></span>${esc(m.name)}</button>`).join("")}<button type="button" class="chip" data-o="everyone" aria-pressed="${E.everyone}">👥 Everyone</button></div></div>`;
-    h+=`<div class="two">${f("Due",`<select id="fDue">${DUE.map(([v,l])=>`<option value="${v}" ${(it.due||"")===v?"selected":""}>${l}</option>`).join("")}</select>`)}${f("Status",`<select id="fStatus">${[["todo","⏳ To do"],["doing","🔄 In progress"],["done","✅ Done"]].map(([v,l])=>`<option value="${v}" ${it.status===v?"selected":""}>${l}</option>`).join("")}</select>`)}</div>`;
+  if(it.kind==="task"||it.kind==="event"){
+    h+=`<div class="f"><span>${it.kind==="event"?"People in charge":"Owners"}</span><div class="chips" id="fOwn" style="flex-wrap:wrap">${S.members.map(m=>`<button type="button" class="chip" style="--c:${col(m.color)}" data-o="${m.id}" aria-pressed="${E.owners.has(m.id)}"><span class="dot"></span>${esc(m.name)}</button>`).join("")}<button type="button" class="chip" data-o="everyone" aria-pressed="${E.everyone}">👥 Everyone</button></div></div>`;
+    if(it.kind==="task")h+=`<div class="two">${f("Due",`<select id="fDue">${DUE.map(([v,l])=>`<option value="${v}" ${(it.due||"")===v?"selected":""}>${l}</option>`).join("")}</select>`)}${f("Status",`<select id="fStatus">${[["todo","⏳ To do"],["doing","🔄 In progress"],["done","✅ Done"]].map(([v,l])=>`<option value="${v}" ${it.status===v?"selected":""}>${l}</option>`).join("")}</select>`)}</div>`;
   }
   if(it.kind==="event"){
-    h+=`<div class="two">${f("Day",`<select id="fDay">${S.days.map(d=>`<option value="${d.day}" ${it.day===d.day?"selected":""}>${dlab(d.day)}</option>`).join("")}</select>`)}${f("Time",inp("fTime",it.time_label,"e.g. 1900–2100"))}</div><div class="two">${f("Emoji",inp("fEmoji",it.emoji,"🍱"))}${f("Who's in charge",inp("fWho",it.who,"Name or group"))}</div>${f("Location",inp("fLoc",it.location,"Optional"))}`;
+    h+=`<div class="two">${f("Day",`<select id="fDay">${S.days.map(d=>`<option value="${d.day}" ${it.day===d.day?"selected":""}>${dlab(d.day)}</option>`).join("")}</select>`)}${f("Time",inp("fTime",it.time_label,"e.g. 1900–2100"))}</div><div class="two">${f("Emoji",inp("fEmoji",it.emoji,"🍱"))}${f("Group / other (optional)",inp("fWho",it.who,"Leaders, Secretaries…"))}</div>${f("Location",inp("fLoc",it.location,"Optional"))}`;
   }
   if(it.kind==="bring")h+=`${f("Emoji",inp("fEmoji",it.emoji,"🎒"))}<label class="tog"><input type="checkbox" id="fReq" ${it.required?"checked":""}>Required</label>`;
   h+=f(it.kind==="info"?"Details":"Notes",`<textarea id="fNotes" placeholder="Extra details…">${esc(it.notes)}</textarea>`);
@@ -419,7 +505,7 @@ function editItem(it){
     const v=id=>{const el=$("#"+id);return el?el.value:undefined};
     const p={id:it.id,kind:it.kind,title:v("fTitle").trim(),notes:v("fNotes")??""};
     if(it.kind==="task")Object.assign(p,{owners:[...E.owners],everyone:E.everyone,due:v("fDue")||null,status:v("fStatus")});
-    if(it.kind==="event")Object.assign(p,{day:v("fDay"),time_label:v("fTime"),emoji:v("fEmoji"),who:v("fWho"),location:v("fLoc")});
+    if(it.kind==="event")Object.assign(p,{owners:[...E.owners],everyone:E.everyone,day:v("fDay"),time_label:v("fTime"),emoji:v("fEmoji"),who:v("fWho"),location:v("fLoc")});
     if(it.kind==="bring")Object.assign(p,{emoji:v("fEmoji"),required:$("#fReq").checked});
     if(v("fLink")!==undefined)p.link=v("fLink").trim();
     if(v("fSubs")!==undefined){const old=it.subitems;p.subitems=v("fSubs").split("\n").map(s=>s.trim()).filter(Boolean).map(t=>old.find(o=>o.t===t)||{t,done:false})}
@@ -432,15 +518,18 @@ function editItem(it){
   setTimeout(()=>$("#fTitle")&&!it.id&&$("#fTitle").focus(),50);
 }
 function dayEdit(day){
-  const d=S.days.find(x=>x.day===day);
-  openSheet(`<span class="kind">Edit day</span><h2>${dlab(day)}</h2><label class="f"><span>Main focus</span><input id="dF" value="${esc(d.focus)}"></label><label class="tog"><input type="checkbox" id="dP" ${d.prayer?"checked":""}>🙏 Prayer relay every 3 hours</label><div class="btns"><button class="btn" id="cancelB">Cancel</button><button class="btn p" id="saveB">Save</button></div>`);
+  const isNew=!day,d=isNew?{day:"",focus:"",prayer:false}:S.days.find(x=>x.day===day);
+  const hasEv=!isNew&&S.items.some(i=>i.kind==="event"&&i.day===day);
+  openSheet(`<span class="kind">${isNew?"Add day":"Edit day"}</span><h2>${isNew?"New schedule day":dlab(day)}</h2>${isNew?`<label class="f"><span>Date</span><input id="dD" type="date" value="2026-12-02"></label>`:""}<label class="f"><span>Main focus</span><input id="dF" value="${esc(d.focus)}" placeholder="What's this day about?"></label><label class="tog"><input type="checkbox" id="dP" ${d.prayer?"checked":""}>🙏 Prayer relay every 3 hours</label><div class="btns">${isNew?"":'<button class="btn d" id="delD">Remove day</button>'}<button class="btn" id="cancelB">Cancel</button><button class="btn p" id="saveB">Save</button></div>`);
   $("#cancelB").onclick=closeSheet;
-  $("#saveB").onclick=async()=>{const prev={...d};try{await rpc("save_day",{p_token:S.token,p_day:day,p_focus:$("#dF").value.trim(),p_prayer:$("#dP").checked});closeSheet();toast("Day updated",async()=>{await rpc("save_day",{p_token:S.token,p_day:day,p_focus:prev.focus,p_prayer:prev.prayer})})}catch(e){toast(e.message)}};
+  $("#saveB").onclick=async()=>{const nd=isNew?$("#dD").value:day;if(!nd){toast("Pick a date");return}if(isNew&&S.days.some(x=>x.day===nd)){toast("That day is already on the schedule");return}const prev={...d};try{await rpc("save_day",{p_token:S.token,p_day:nd,p_focus:$("#dF").value.trim(),p_prayer:$("#dP").checked});await load("days");S.day=nd;render();closeSheet();toast(isNew?"Day added 🗓":"Day updated",isNew?null:async()=>{await rpc("save_day",{p_token:S.token,p_day:day,p_focus:prev.focus,p_prayer:prev.prayer})})}catch(e){toast(e.message)}};
+  const dd=$("#delD");if(dd)dd.onclick=async()=>{if(hasEv){toast("Move or delete that day's events first");return}if(dd.dataset.sure!=="1"){dd.dataset.sure="1";dd.textContent="Tap again to remove";return}try{await rpc("remove_day",{p_token:S.token,p_day:day});await load("days");S.day=(S.days[0]||{}).day;render();closeSheet();toast("Day removed",async()=>{await rpc("save_day",{p_token:S.token,p_day:day,p_focus:prev.focus,p_prayer:prev.prayer});await load("days");render()})}catch(e){toast(e.message)}};
+  const prev={...d};
 }
 function userEdit(id){
   const isNew=id==="new",m=isNew?{name:"",color:PAL[S.members.length%PAL.length],role:"editor"}:mem(id);if(!m)return;let color=m.color;
   openSheet(`<span class="kind">${isNew?"Add person":"Manage user"}</span><h2 style="display:flex;gap:10px;align-items:center">${isNew?"New teammate":av(m,"l")+esc(m.name)}</h2>
-  <label class="f"><span>Name</span><input id="uN" value="${esc(m.name)}" autocomplete="off"></label>
+  <label class="f"><span>Name</span><input id="uN" value="${esc(m.name)}" placeholder="FirstL" autocomplete="off" autocapitalize="none" spellcheck="false"></label>
   <div class="f"><span>Color</span><div class="sw" id="uC">${PAL.map(c=>`<button type="button" style="--c:${c}" data-c="${c}" aria-pressed="${c===color}" aria-label="${c}"></button>`).join("")}</div></div>
   <label class="f"><span>Role</span><select id="uR">${[["admin","Admin — everything incl. users"],["editor","Editor — edit & check off"],["viewer","Viewer — look only"]].map(([v,l])=>`<option value="${v}" ${m.role===v?"selected":""}>${l}</option>`).join("")}</select></label>
   ${isNew?'<p class="sub">Their first PIN is <b>0000</b> — they\'ll set their own when they sign in.</p>':`<div class="f"><span>PIN</span><button type="button" class="btn" id="rstU">${m.must_change?"🔑 Still on 0000 — reset again":"🔑 Reset PIN to 0000"}</button></div>`}
@@ -454,8 +543,9 @@ function userEdit(id){
   const d=$("#delU");if(d)d.onclick=async()=>{if(d.dataset.sure!=="1"){d.dataset.sure="1";d.textContent="Tap again to confirm";return}try{await rpc("admin_delete_member",{p_token:S.token,p_member:m.id});closeSheet();toast("Removed "+m.name)}catch(e){toast(e.message)}};
 }
 function meSheet(){
-  openSheet(`<span class="kind">My account</span><h2 style="display:flex;gap:10px;align-items:center">${av(S.me,"l")}${esc(S.me.name)}</h2><p class="sub">Role: ${esc(S.me.role)}</p><div class="lbl">Change my PIN</div><div class="two"><label class="f"><span>Current PIN</span><input id="pO" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f"><span>New PIN</span><input id="pN" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label></div><label class="f"><span>Confirm new PIN</span><input id="pN2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><button class="btn" id="pinB" style="width:100%">Update PIN</button><div class="btns"><button class="btn d" id="outB">Sign out</button><button class="btn p" id="closeB">Done</button></div>`);
+  openSheet(`<span class="kind">My account</span><h2 style="display:flex;gap:10px;align-items:center">${av(S.me,"l")}${esc(S.me.name)}</h2><p class="sub">Role: ${esc(S.me.role)}</p><div class="lbl">Theme</div><div class="seg" id="thSeg">${[["light","☀️ Light"],["dark","🌙 Dark"],["auto","📱 Auto"]].map(([v,l])=>`<button type="button" data-th="${v}" aria-pressed="${LS.get("doad_theme","auto")===v}">${l}</button>`).join("")}</div><div class="lbl">Change my PIN</div><div class="two"><label class="f"><span>Current PIN</span><input id="pO" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f"><span>New PIN</span><input id="pN" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label></div><label class="f"><span>Confirm new PIN</span><input id="pN2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><button class="btn" id="pinB" style="width:100%">Update PIN</button><div class="btns"><button class="btn d" id="outB">Sign out</button><button class="btn p" id="closeB">Done</button></div>`);
   $("#closeB").onclick=closeSheet;$("#outB").onclick=()=>signOut();
+  $("#thSeg").onclick=e=>{const b=e.target.closest("[data-th]");if(!b)return;LS.set("doad_theme",b.dataset.th);applyTheme(b.dataset.th);$("#thSeg").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};
   $("#pinB").onclick=async()=>{const n=$("#pN").value.trim();if(!/^\d{4}$/.test(n)){toast("PIN must be 4 digits");return}if(n!==$("#pN2").value.trim()){toast("New PINs don't match");return}if(n==="0000"){toast("Pick something other than 0000");return}try{await rpc("change_pin",{p_token:S.token,p_old:$("#pO").value.trim(),p_new:n});closeSheet();toast("PIN updated 🔑")}catch(e){toast(e.message)}};
 }
 
