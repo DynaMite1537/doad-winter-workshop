@@ -3,12 +3,12 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta name="theme-color" content="#ffe6ef">
+<meta name="theme-color" content="#FFF0F7" media="(prefers-color-scheme: light)"><meta name="theme-color" content="#332A4D" media="(prefers-color-scheme: dark)">
 <title>DoAD Winter Workshop</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Nunito:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
-:root{color-scheme:light dark;--bg:light-dark(#ffe6ef,#1c1220);--card:light-dark(#fff,#2a1c2f);--ink:light-dark(#2b1830,#f8eaf3);--mute:light-dark(#8a6f86,#bba3b8);--line:light-dark(#f5c9d8,#3f2a45);--soft:light-dark(#fff2f7,#35233b);--hot:#ff3d8b;--hotd:#c21863}
+:root{color-scheme:light dark;--bg:light-dark(#FFF0F7,#332A4D);--card:light-dark(#FFFFFF,#43375F);--ink:light-dark(#2A1433,#FFF6FB);--mute:light-dark(#8C6A8A,#D2C2DE);--line:light-dark(#FFC7DD,#574A75);--soft:light-dark(#FFF4FA,#4B3F69);--hot:light-dark(#FF2E88,#FF4F9E);--hotd:light-dark(#D1146A,#C81E6E)}
 *{box-sizing:border-box;min-width:0}
 html,body{margin:0}
 body{background:var(--bg);color:var(--ink);font:16px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
@@ -52,7 +52,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .hero h2{font-size:20px;line-height:1.15}
 .hero p{margin:2px 0 0;color:var(--mute);font-weight:700;font-size:15px}
 .live{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--mute);margin-top:6px}
-.live i{width:8px;height:8px;border-radius:50%;background:#c9b6c5}.live.on i{background:#22c37a}
+.live i{width:8px;height:8px;border-radius:50%;background:#C9B8D6}.live.on i{background:#2ED5A0}
 .tabs{position:sticky;top:0;z-index:5;display:flex;gap:8px;background:var(--bg);padding:10px 0;overflow-x:auto;scrollbar-width:none}
 .tabs::-webkit-scrollbar{display:none}
 .tabs button{flex:none;min-height:44px;padding:0 14px;border:0;border-radius:15px;background:var(--card);font:600 15px Fredoka,sans-serif;cursor:pointer;box-shadow:0 4px 0 var(--line)}
@@ -84,7 +84,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .task.done .tt{text-decoration:line-through;text-decoration-thickness:2px;color:var(--mute)}
 .meta{display:flex;flex-wrap:wrap;align-items:center;gap:6px;font-size:12px;font-weight:800;color:var(--mute)}
 .tag{padding:2px 9px;border-radius:99px;background:var(--soft);white-space:nowrap}
-.tag.today{background:#ffd84d;color:#3a2a00}.tag.late{background:#ff6b6b;color:#fff}
+.tag.today{background:#FFD23F;color:#4A3500}.tag.late{background:#FF5A5F;color:#fff}
 .edit{display:inline-flex;align-items:center;gap:4px;padding:1px 8px 1px 2px;border-radius:99px;background:color-mix(in srgb,var(--c) 30%,transparent);color:var(--ink)}
 .edit .av{box-shadow:none}
 .empty{text-align:center;color:var(--mute);font-weight:800;padding:22px 0}
@@ -190,12 +190,12 @@ const URL_="https://uegrjnzadeylrlphxqgf.supabase.co";
 const KEY="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InVlZ3JqbnphZGV5bHJscGh4cWdmIiwicm9sZSI6ImFub24iLCJpYXQiOjE3OTYyMzExNTcsImV4cCI6MjExMTgwNzE1N30.sucrAePnQoC8sypmQZ_24_bYxKhce3nTyQMrTzCpFAo";
 const sb=supabase.createClient(URL_,KEY,{auth:{persistSession:false}});
 const S={token:null,me:null,members:[],items:[],days:[],activity:[],tab:"mine",filt:"all",hide:false,afilt:"all",day:null};
-const PAL=["#ff9cc2","#8fe3c3","#9fd3ff","#ffe27a","#c9b5ff","#ffc29a","#ff8f8f","#a8e6a1","#f7b2f0","#9ee6ef","#d9cdd6","#ffb86b"];
+const PAL=["#FF6FAE","#2ED5A0","#3BB8FF","#FFC93C","#A97BFF","#FF9F5A","#FF5A5F","#7ED957","#F06DE0","#22D3EE","#C9B8D6","#FFA62B"];
 const DUE=[["","No due day"],["2026-12-02","Wed 12/2"],["2026-12-03","Thu 12/3"],["2026-12-04","Fri 12/4"],["2026-12-05","Sat 12/5"],["2026-12-06","Sun 12/6"],["wk","Weekend"]];
 const ERR={bad_login:"Name or PIN is incorrect",pin_default:"Pick something other than 0000",name_taken:"That name is already used",pin_change_required:"Please set your new PIN first",bad_pin:"Wrong PIN",locked:"Too many tries — wait 5 minutes",not_allowed:"You don't have permission for that",pin_format:"PIN must be 4 digits",last_admin:"There must be at least one admin",title_required:"Please add a title",name_required:"Please add a name",cant_remove_self:"You can't remove yourself",not_found:"That item no longer exists",not_signed_in:"Please sign in again"};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
-const col=c=>/^#[0-9a-f]{6}$/i.test(c||"")?c:"#d9cdd6";
+const col=c=>/^#[0-9a-f]{6}$/i.test(c||"")?c:"#C9B8D6";
 const pad=n=>String(n).padStart(2,"0");
 const now=new Date();const TODAY=now.getFullYear()+"-"+pad(now.getMonth()+1)+"-"+pad(now.getDate());
 const mem=id=>S.members.find(m=>m.id===id);
@@ -298,8 +298,8 @@ function vTasks(){
   const chips=`<div class="chips"><button class="chip" data-f="all" aria-pressed="${S.filt==="all"}">All</button>${S.members.map(m=>`<button class="chip" style="--c:${col(m.color)}" data-f="${m.id}" aria-pressed="${S.filt===m.id}"><span class="dot"></span>${esc(m.name)}</button>`).join("")}<button class="chip" data-f="everyone" aria-pressed="${S.filt==="everyone"}">👥 Everyone</button><button class="chip" data-f="none" aria-pressed="${S.filt==="none"}">Unassigned</button><button class="chip" data-hide aria-pressed="${S.hide}">Hide done</button></div>`;
   let out="";
   for(const m of S.members){if(S.filt!=="all"&&S.filt!==m.id)continue;const l=T.filter(t=>t.owners.includes(m.id));if(l.length||S.filt===m.id)out+=group(m.name,av(m),l,m.color,m.id)}
-  if(S.filt==="all"||S.filt==="everyone")out+=group("Everyone",'<span class="av" style="--c:#ff8f8f">👥</span>',T.filter(t=>t.everyone),"#ff8f8f","everyone");
-  if(S.filt==="all"||S.filt==="none")out+=group("Unassigned",'<span class="av" style="--c:#d9cdd6">?</span>',T.filter(t=>!t.everyone&&!t.owners.length),"#d9cdd6","");
+  if(S.filt==="all"||S.filt==="everyone")out+=group("Everyone",'<span class="av" style="--c:#FF5A5F">👥</span>',T.filter(t=>t.everyone),"#FF5A5F","everyone");
+  if(S.filt==="all"||S.filt==="none")out+=group("Unassigned",'<span class="av" style="--c:#C9B8D6">?</span>',T.filter(t=>!t.everyone&&!t.owners.length),"#C9B8D6","");
   return chips+out;
 }
 function vSched(){
@@ -331,7 +331,7 @@ function vUsers(){
 }
 
 /* ---------- interactions ---------- */
-function burst(el){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const cs=["#ff3d8b","#ffd84d","#8fe3c3","#9fd3ff","#c9b5ff"];for(let i=0;i<10;i++){const s=document.createElement("span");s.className="pop";const a=Math.random()*Math.PI*2,r=22+Math.random()*24;s.style.cssText=`background:${cs[i%5]};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px`;el.appendChild(s);setTimeout(()=>s.remove(),650)}}
+function burst(el){if(matchMedia("(prefers-reduced-motion: reduce)").matches)return;const cs=["#FF2E88","#FFD23F","#2ED5A0","#3BB8FF","#A97BFF"];for(let i=0;i<10;i++){const s=document.createElement("span");s.className="pop";const a=Math.random()*Math.PI*2,r=22+Math.random()*24;s.style.cssText=`background:${cs[i%5]};--x:${Math.cos(a)*r}px;--y:${Math.sin(a)*r}px`;el.appendChild(s);setTimeout(()=>s.remove(),650)}}
 const busy={};
 async function toggle(id){
   if(!can("editor")){toast("You have view-only access");return}
