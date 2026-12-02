@@ -36,6 +36,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-vis
 .pad button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--line)}
 .link{background:none;border:0;color:var(--mute);font-weight:800;cursor:pointer;margin-top:16px;min-height:44px}
 .err{color:#e5484d;font-weight:800;min-height:24px}
+.mini{flex:none;border:0;background:var(--soft);border-radius:10px;min-height:36px;min-width:36px;padding:0 10px;font:800 13px Nunito,sans-serif;cursor:pointer}
+.snote{font-size:14px;color:var(--mute);font-weight:700;white-space:pre-wrap;margin-top:2px}
+.ta{width:100%;min-height:120px;border:2px solid var(--line);border-radius:14px;background:var(--bg);padding:10px 12px;font:700 16px/1.5 Nunito,sans-serif;color:var(--ink);resize:vertical}
+.mrow{display:flex;gap:8px;margin:8px 0}
 /* header */
 .top{display:flex;align-items:center;gap:12px}
 .top h1{font-size:clamp(24px,6vw,32px);line-height:1.1;flex:1}
@@ -188,7 +192,7 @@ const sb=supabase.createClient(URL_,KEY,{auth:{persistSession:false}});
 const S={token:null,me:null,members:[],items:[],days:[],activity:[],tab:"mine",filt:"all",hide:false,afilt:"all",day:null};
 const PAL=["#ff9cc2","#8fe3c3","#9fd3ff","#ffe27a","#c9b5ff","#ffc29a","#ff8f8f","#a8e6a1","#f7b2f0","#9ee6ef","#d9cdd6","#ffb86b"];
 const DUE=[["","No due day"],["2026-12-02","Wed 12/2"],["2026-12-03","Thu 12/3"],["2026-12-04","Fri 12/4"],["2026-12-05","Sat 12/5"],["2026-12-06","Sun 12/6"],["wk","Weekend"]];
-const ERR={bad_pin:"Wrong PIN",locked:"Too many tries — wait 5 minutes",not_allowed:"You don't have permission for that",pin_format:"PIN must be 4 digits",last_admin:"There must be at least one admin",title_required:"Please add a title",name_required:"Please add a name",cant_remove_self:"You can't remove yourself",not_found:"That item no longer exists",not_signed_in:"Please sign in again"};
+const ERR={bad_login:"Name or PIN is incorrect",pin_default:"Pick something other than 0000",name_taken:"That name is already used",pin_change_required:"Please set your new PIN first",bad_pin:"Wrong PIN",locked:"Too many tries — wait 5 minutes",not_allowed:"You don't have permission for that",pin_format:"PIN must be 4 digits",last_admin:"There must be at least one admin",title_required:"Please add a title",name_required:"Please add a name",cant_remove_self:"You can't remove yourself",not_found:"That item no longer exists",not_signed_in:"Please sign in again"};
 const $=s=>document.querySelector(s);
 const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const col=c=>/^#[0-9a-f]{6}$/i.test(c||"")?c:"#d9cdd6";
@@ -203,13 +207,13 @@ const dlab=d=>{if(!d)return"";if(d==="wk")return"Weekend";const x=new Date(d+"T1
 const rel=t=>{if(!t)return"";const s=(Date.now()-new Date(t))/1000;if(s<60)return"just now";if(s<3600)return Math.floor(s/60)+"m ago";if(s<86400)return Math.floor(s/3600)+"h ago";return new Date(t).toLocaleString(undefined,{weekday:"short",hour:"numeric",minute:"2-digit"})};
 const tick='<svg viewBox="0 0 16 16"><path d="M3 8.5l3 3 7-7" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
 function toast(msg,undo){const t=$("#toast");t.firstChild.textContent=msg;const b=t.lastChild;b.textContent=undo?"Undo":"";b.onclick=undo?async()=>{t.classList.remove("show");await undo()}:null;t.classList.add("show");clearTimeout(toast.h);toast.h=setTimeout(()=>t.classList.remove("show"),undo?5000:2400)}
-async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args);if(error){const k=Object.keys(ERR).find(k=>(error.message||"").includes(k));if(k==="not_signed_in"){signOut(true)}throw new Error(k?ERR[k]:"Something went wrong — try again")}return data}
+async function rpc(fn,args){const {data,error}=await sb.rpc(fn,args);if(error){const k=Object.keys(ERR).find(k=>(error.message||"").includes(k));if(k==="not_signed_in"){signOut(true)}if(k==="pin_change_required"){needPin()}throw new Error(k?ERR[k]:"Something went wrong — try again")}return data}
 const store={get(){try{return localStorage.getItem("doad_tok")}catch(e){return null}},set(v){try{v?localStorage.setItem("doad_tok",v):localStorage.removeItem("doad_tok")}catch(e){}}};
 
 /* ---------- data ---------- */
 async function load(which){
   const q=[];
-  if(!which||which==="members")q.push(sb.from("members").select("id,name,color,role,last_active,created_at").order("created_at").then(r=>{if(!r.error)S.members=r.data}));
+  if(!which||which==="members")q.push(sb.from("members").select("id,name,color,role,last_active,created_at,must_change").order("created_at").then(r=>{if(!r.error)S.members=r.data}));
   if(!which||which==="items")q.push(sb.from("items").select("*").eq("deleted",false).order("sort").then(r=>{if(!r.error)S.items=r.data}));
   if(!which||which==="days")q.push(sb.from("days").select("*").order("day").then(r=>{if(!r.error)S.days=r.data}));
   if(!which||which==="activity")q.push(sb.from("activity").select("*").order("created_at",{ascending:false}).limit(200).then(r=>{if(!r.error)S.activity=r.data}));
@@ -221,23 +225,41 @@ function realtime(){
 }
 
 /* ---------- login ---------- */
-let pinFor=null,pin="";
-function loginView(){
-  const L=$("#login");$("#app").hidden=true;L.hidden=false;
-  if(!pinFor){L.innerHTML=`<p class="sub">DoAD · Admin Workshop</p><h1>Who are you?</h1><p class="sub">Tap your name to sign in</p><div class="who">${S.members.map(m=>`<button data-pick="${m.id}">${av(m,"l")}<span>${esc(m.name)}</span></button>`).join("")||'<p class="empty">Loading…</p>'}</div>`;return}
-  const m=mem(pinFor);
-  L.innerHTML=`<div class="pinbox">${av(m,"xl")}<h1 style="font-size:30px;margin-top:10px">Hi ${esc(m?.name)}!</h1><p class="sub">Enter your 4-digit PIN</p><div class="dots" id="dots">${[0,1,2,3].map(i=>`<i class="${i<pin.length?"on":""}"></i>`).join("")}</div><p class="err" id="perr"></p><div class="pad">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>k===""?"<span></span>":`<button data-k="${k}" aria-label="${k==="⌫"?"Delete":k}">${k}</button>`).join("")}</div><button class="link" data-back>← Not you?</button></div>`;
+let mode="login",pin="",first="",lname="";
+function padHtml(title,sub,top){return`<div class="pinbox">${top}<h1 style="font-size:30px;margin-top:10px">${title}</h1><p class="sub">${sub}</p><div class="dots" id="dots">${[0,1,2,3].map(i=>`<i class="${i<pin.length?"on":""}"></i>`).join("")}</div><p class="err" id="perr"></p><div class="pad">${[1,2,3,4,5,6,7,8,9,"",0,"⌫"].map(k=>k===""?"<span></span>":`<button type="button" data-k="${k}" aria-label="${k==="⌫"?"Delete":k}">${k}</button>`).join("")}</div>`}
+function loginView(msg){
+  const L=$("#login");$("#app").hidden=true;L.hidden=false;pin="";
+  if(mode==="login"){
+    L.innerHTML=padHtml("Welcome back!","Type your name, then your 4-digit PIN",`<p class="sub">DoAD · Admin Workshop</p><label class="f" style="text-align:left;margin-top:14px"><span>Your name</span><input id="lName" value="${esc(lname)}" autocomplete="username" autocapitalize="words" placeholder="e.g. LamoyeA"></label>`)+`<p class="sub" style="margin-top:14px">First time? Your PIN is 0000</p></div>`;
+  }else{
+    const m=S.me;
+    L.innerHTML=padHtml(mode==="new1"?`Hi ${esc(m.name)}! 👋`:"Confirm your PIN",mode==="new1"?"Create your own 4-digit PIN":"Type the same PIN again",av(m,"xl"))+`<button class="link" data-cancelset>← Use a different name</button></div>`;
+  }
+  if(msg)$("#perr").textContent=msg;
 }
+function shake(msg){pin="";const d=$("#dots");d.classList.remove("shake");void d.offsetWidth;d.classList.add("shake");d.querySelectorAll("i").forEach(i=>i.classList.remove("on"));$("#perr").textContent=msg||""}
+function needPin(){mode="new1";first="";loginView()}
+$("#login").addEventListener("input",e=>{if(e.target.id==="lName")lname=e.target.value});
 $("#login").addEventListener("click",async e=>{
-  const p=e.target.closest("[data-pick]");if(p){pinFor=p.dataset.pick;pin="";loginView();return}
-  if(e.target.closest("[data-back]")){pinFor=null;loginView();return}
+  if(e.target.closest("[data-cancelset]")){signOut(true);return}
   const k=e.target.closest("[data-k]");if(!k)return;
   if(k.dataset.k==="⌫")pin=pin.slice(0,-1);else if(pin.length<4)pin+=k.dataset.k;
   document.querySelectorAll("#dots i").forEach((d,i)=>d.classList.toggle("on",i<pin.length));
-  if(pin.length===4){try{const r=await rpc("login",{p_member:pinFor,p_pin:pin});S.token=r.token;S.me=r.member;store.set(r.token);pinFor=null;pin="";startApp()}catch(err){pin="";const d=$("#dots");d.classList.remove("shake");void d.offsetWidth;d.classList.add("shake");d.querySelectorAll("i").forEach(i=>i.classList.remove("on"));$("#perr").textContent=err.message}}
+  if(pin.length<4)return;
+  const p=pin;
+  if(mode==="login"){
+    if(!lname.trim()){shake("Type your name first");$("#lName").focus();return}
+    try{const r=await rpc("login_name",{p_name:lname.trim(),p_pin:p});S.token=r.token;S.me=r.member;store.set(r.token);if(r.member.must_change){needPin();return}startApp()}catch(err){shake(err.message)}
+  }else if(mode==="new1"){
+    if(p==="0000"){shake("Pick something other than 0000");return}
+    first=p;mode="new2";loginView();
+  }else{
+    if(p!==first){mode="new1";first="";loginView("PINs didn't match — try again");return}
+    try{S.me=await rpc("set_first_pin",{p_token:S.token,p_new:p});mode="login";first="";startApp();toast("PIN set! Welcome 🎉")}catch(err){mode="new1";loginView(err.message)}
+  }
 });
-document.addEventListener("keydown",e=>{if(!$("#login").hidden&&pinFor&&/^[0-9]$|^Backspace$/.test(e.key)){const b=document.querySelector(`[data-k="${e.key==="Backspace"?"⌫":e.key}"]`);b&&b.click()}if(e.key==="Escape")closeSheet()});
-function signOut(silent){if(S.token)sb.rpc("logout",{p_token:S.token});S.token=null;S.me=null;store.set(null);closeSheet();loginView();if(silent!==true)toast("Signed out")}
+document.addEventListener("keydown",e=>{if(!$("#login").hidden&&e.target.id!=="lName"&&/^[0-9]$|^Backspace$/.test(e.key)){const b=document.querySelector(`[data-k="${e.key==="Backspace"?"⌫":e.key}"]`);b&&b.click()}if(e.key==="Escape")closeSheet()});
+function signOut(silent){if(S.token)sb.rpc("logout",{p_token:S.token});S.token=null;S.me=null;store.set(null);closeSheet();mode="login";loginView();if(silent!==true)toast("Signed out")}
 
 /* ---------- app shell ---------- */
 function startApp(){$("#login").hidden=true;$("#app").hidden=false;if(!S.day)S.day=(S.days.find(d=>d.day>=TODAY)||S.days[0]||{}).day;render()}
@@ -295,7 +317,7 @@ function vBring(){
   return`<h2 class="sec">What to bring</h2><div class="grid">${B.map(b=>`<button class="it" data-open="${b.id}"><span>${esc(b.emoji||"📦")}</span><div>${esc(b.title)}<small>${esc(b.notes||(b.required?"":"Optional"))}${b.notes&&!b.required?" · Optional":""}</small></div></button>`).join("")}</div>${can("editor")?`<button class="add" data-new="bring">+ Add item</button>`:""}
   <div class="card" style="margin-top:14px"><h2 class="sec">Food notes</h2>${I.map(n=>`<button class="note" data-open="${n.id}"><span>${esc(n.title)}</span><b>${esc(n.notes)}</b></button>`).join("")}${can("editor")?`<button class="add" data-new="info">+ Add note</button>`:""}</div>`;
 }
-const ACT={checked:["✅","checked off"],unchecked:["↩️","unchecked"],created:["✨","added"],edited:["✏️","edited"],deleted:["🗑","deleted"],restored:["♻️","restored"],substep:["☑️","checked a sub-step in"],unsubstep:["↩️","unchecked a sub-step in"],day:["🗓","updated the focus for"],member_added:["👋","added member"],member_edited:["🎨","updated member"],member_removed:["👋","removed member"],pin_reset:["🔑","reset the PIN for"]};
+const ACT={checked:["✅","checked off"],unchecked:["↩️","unchecked"],created:["✨","added"],edited:["✏️","edited"],deleted:["🗑","deleted"],restored:["♻️","restored"],substep:["☑️","checked a sub-step in"],unsubstep:["↩️","unchecked a sub-step in"],day:["🗓","updated the focus for"],member_added:["👋","added member"],member_edited:["🎨","updated member"],member_removed:["👋","removed member"],pin_reset:["🔑","reset the PIN for"],subnote:["📝","added a sub-step note in"]};
 function actRow(a){const m=mem(a.member_id),[ic,verb]=ACT[a.action]||["•",a.action];const item=a.item_id&&S.items.find(i=>i.id===a.item_id);
   return`<button class="act" ${item?`data-open="${a.item_id}"`:""}>${av(m)}<p><b>${esc(m?m.name:"Someone")}</b> ${verb} <b>“${esc(a.item_title)}”</b>${a.detail?` <span style="color:var(--mute)">· ${esc(a.detail)}</span>`:""}<small>${rel(a.created_at)}</small></p><span class="ic">${ic}</span></button>`}
 function vAct(){
@@ -305,7 +327,7 @@ function vAct(){
 function vUsers(){
   const T=S.items.filter(i=>i.kind==="task");
   return`<div class="card">${S.members.map(m=>{const l=T.filter(t=>t.owners.includes(m.id)),d=l.filter(t=>t.status==="done").length,checks=S.activity.filter(a=>a.member_id===m.id&&a.action==="checked").length;
-  return`<button class="urow" data-user="${m.id}">${av(m,"l")}<div><b>${esc(m.name)}</b> <span class="role ${m.role}">${m.role}</span><small>${l.length?`${d}/${l.length} tasks done · `:""}${checks} check-offs · ${m.last_active?"Active "+rel(m.last_active):"Never signed in"}</small></div><span>›</span></button>`}).join("")}<button class="add" data-user="new">+ Add person</button></div>`;
+  return`<button class="urow" data-user="${m.id}">${av(m,"l")}<div><b>${esc(m.name)}</b> <span class="role ${m.role}">${m.role}</span>${m.must_change?' <span class="role">🔑 PIN not set</span>':""}<small>${l.length?`${d}/${l.length} tasks done · `:""}${checks} check-offs · ${m.last_active?"Active "+rel(m.last_active):"Never signed in"}</small></div><span>›</span></button>`}).join("")}<button class="add" data-user="new">+ Add person</button></div>`;
 }
 
 /* ---------- interactions ---------- */
@@ -339,7 +361,7 @@ document.addEventListener("click",e=>{
 let cur=null;
 function openSheet(html,ctx){$("#sh").innerHTML=html;$("#ov").hidden=false;cur=ctx||null;document.body.style.overflow="hidden"}
 function closeSheet(){$("#ov").hidden=true;cur=null;document.body.style.overflow=""}
-function refreshSheet(){if(cur&&cur.view==="item"){if(S.items.find(i=>i.id===cur.id))openItem(cur.id);else closeSheet()}}
+function refreshSheet(){if(cur&&cur.view==="item"&&!cur.editing){if(S.items.find(i=>i.id===cur.id))openItem(cur.id);else closeSheet()}}
 const KIND={task:"Task",event:"Schedule event",bring:"Bring item",info:"Food note"};
 function openItem(id){
   const it=S.items.find(i=>i.id===id);if(!it)return;
@@ -352,9 +374,10 @@ function openItem(id){
   }
   if(it.kind==="event")body+=`<div class="row"><span class="tag">🗓 ${dlab(it.day)}</span>${it.time_label?`<span class="tag">⏰ ${esc(it.time_label)}</span>`:""}${it.who?`<span class="tag">👤 ${esc(it.who)}</span>`:""}${it.location?`<span class="tag">📍 ${esc(it.location)}</span>`:""}</div>`;
   if(it.kind==="bring")body+=`<div class="row"><span class="tag">${it.required?"Required":"Optional"}</span></div>`;
-  if(it.notes)body+=`<div class="lbl">${it.kind==="info"?"Details":"Notes"}</div><div class="box2">${esc(it.notes)}</div>`;
+  const NL=it.kind==="info"?"Details":"Notes";
+  if(it.notes||can("editor"))body+=`<div class="lbl" style="display:flex;justify-content:space-between;align-items:center">${NL}${can("editor")?`<button type="button" class="mini" id="nEdit">${it.notes?"✏️ Edit":"＋ Add"}</button>`:""}</div><div id="nBox">${it.notes?`<div class="box2">${esc(it.notes)}</div>`:`<p class="sub">No ${NL.toLowerCase()} yet</p>`}</div>`;
   if(it.link)body+=/^https:\/\//i.test(it.link)?`<div class="lbl">Link</div><a href="${esc(it.link)}" target="_blank" rel="noopener" style="color:var(--hot);font-weight:800;word-break:break-all">🔗 ${esc(it.link)}</a>`:`<div class="lbl">Link</div><div class="box2">${esc(it.link)}</div>`;
-  if(it.subitems.length)body+=`<div class="lbl">Sub-steps · ${it.subitems.filter(s=>s.done).length}/${it.subitems.length}</div><ul class="subs">${it.subitems.map((s,i)=>{const sb_=mem(s.by);return`<li class="task ${s.done?"done":""}"><button class="box" data-sub="${i}" aria-pressed="${!!s.done}"><span>${tick}</span>${s.done&&sb_?av(sb_,"s"):""}</button><span class="tt" style="flex:1">${esc(s.t)}</span></li>`}).join("")}</ul>`;
+  if(it.subitems.length)body+=`<div class="lbl">Sub-steps · ${it.subitems.filter(s=>s.done).length}/${it.subitems.length}</div><ul class="subs">${it.subitems.map((s,i)=>{const sb_=mem(s.by);return`<li class="task ${s.done?"done":""}" style="align-items:flex-start"><button class="box" data-sub="${i}" aria-pressed="${!!s.done}"><span>${tick}</span>${s.done&&sb_?av(sb_,"s"):""}</button><div style="flex:1;padding-top:10px"><span class="tt">${esc(s.t)}</span>${s.note?`<div class="snote">${esc(s.note)}</div>`:""}<div id="sn${i}"></div></div>${can("editor")?`<button type="button" class="mini" style="margin-top:4px" data-snote="${i}" aria-label="${s.note?"Edit note":"Add note"}">${s.note?"✏️":"📝"}</button>`:""}</li>`}).join("")}</ul>`;
   body+=`<div class="lbl">History</div><ul class="hist">${hist.map(a=>{const m=mem(a.member_id);return`<li>${av(m,"s")}<span><b>${esc(m?m.name:"Someone")}</b> ${(ACT[a.action]||["",a.action])[1].replace(/ in$/,"")}${a.detail?` · ${esc(a.detail)}`:""}</span><small>${rel(a.created_at)}</small></li>`}).join("")||`<li>${av(cr,"s")}<span>Added${cr?" by <b>"+esc(cr.name)+"</b>":""}</span><small>${rel(it.created_at)}</small></li>`}</ul>`;
   const btns=can("editor")?`<div class="btns"><button class="btn d" id="delB">Delete</button><button class="btn" id="closeB">Close</button><button class="btn p" id="editB">Edit</button></div>`:`<div class="btns"><button class="btn" id="closeB">Close</button></div>`;
   openSheet(`<span class="kind">${KIND[it.kind]}</span><h2>${it.kind==="bring"?esc(it.emoji)+" ":""}${esc(it.title)}</h2>${body}${btns}`,{view:"item",id});
@@ -363,6 +386,9 @@ function openItem(id){
     $("#editB").onclick=()=>editItem(it);
     $("#delB").onclick=async()=>{try{await rpc("delete_item",{p_token:S.token,p_id:id});closeSheet();toast("Deleted",async()=>{await rpc("restore_item",{p_token:S.token,p_id:id});toast("Restored")})}catch(e){toast(e.message)}};
   }
+  const noteEd=(box,val,onSave)=>{cur.editing=true;box.innerHTML=`<textarea class="ta">${esc(val)}</textarea><div class="mrow"><button type="button" class="btn" data-nc>Cancel</button><button type="button" class="btn p" data-ns>Save</button></div>`;const ta=box.querySelector("textarea");ta.focus();ta.setSelectionRange(ta.value.length,ta.value.length);box.querySelector("[data-nc]").onclick=()=>{cur.editing=false;openItem(id)};box.querySelector("[data-ns]").onclick=async()=>{try{await onSave(ta.value);cur.editing=false;await load("items");openItem(id)}catch(e){toast(e.message)}}};
+  const nE=$("#nEdit");if(nE)nE.onclick=()=>{nE.hidden=true;const prevN=it.notes;noteEd($("#nBox"),it.notes,async v=>{await rpc("save_item",{p_token:S.token,p_item:{id,notes:v}});toast("Notes saved 📝",async()=>{await rpc("save_item",{p_token:S.token,p_item:{id,notes:prevN}});toast("Change undone")})})};
+  $("#sh").querySelectorAll("[data-snote]").forEach(b=>b.onclick=()=>{const i=+b.dataset.snote;b.hidden=true;const prevS=it.subitems[i].note||"";noteEd($("#sn"+i),prevS,async v=>{await rpc("set_subnote",{p_token:S.token,p_id:id,p_idx:i,p_note:v});toast("Sub-step note saved 📝",async()=>{await rpc("set_subnote",{p_token:S.token,p_id:id,p_idx:i,p_note:prevS});toast("Change undone")})})});
   $("#sh").querySelectorAll("[data-sub]").forEach(b=>b.onclick=async()=>{if(!can("editor")){toast("You have view-only access");return}const i=+b.dataset.sub,v=!it.subitems[i].done;try{await rpc("set_subitem",{p_token:S.token,p_id:id,p_idx:i,p_done:v});if(v)burst(b)}catch(e){toast(e.message)}});
 }
 function newItem(kind,preset){
@@ -417,19 +443,20 @@ function userEdit(id){
   <label class="f"><span>Name</span><input id="uN" value="${esc(m.name)}" autocomplete="off"></label>
   <div class="f"><span>Color</span><div class="sw" id="uC">${PAL.map(c=>`<button type="button" style="--c:${c}" data-c="${c}" aria-pressed="${c===color}" aria-label="${c}"></button>`).join("")}</div></div>
   <label class="f"><span>Role</span><select id="uR">${[["admin","Admin — everything incl. users"],["editor","Editor — edit & check off"],["viewer","Viewer — look only"]].map(([v,l])=>`<option value="${v}" ${m.role===v?"selected":""}>${l}</option>`).join("")}</select></label>
-  <label class="f"><span>${isNew?"PIN (4 digits)":"Reset PIN (leave blank to keep)"}</span><input id="uP" inputmode="numeric" maxlength="4" pattern="[0-9]*" autocomplete="off" placeholder="••••"></label>
-  ${!isNew?`<p class="sub">${m.last_active?"Last active "+rel(m.last_active):"Hasn't signed in yet"}</p>`:""}
+  ${isNew?'<p class="sub">Their first PIN is <b>0000</b> — they\'ll set their own when they sign in.</p>':`<div class="f"><span>PIN</span><button type="button" class="btn" id="rstU">${m.must_change?"🔑 Still on 0000 — reset again":"🔑 Reset PIN to 0000"}</button></div>`}
+  ${!isNew?`<p class="sub">${m.last_active?"Last active "+rel(m.last_active):"Hasn't signed in yet"}${m.must_change?" · hasn't set their PIN":""}</p>`:""}
   <div class="btns">${!isNew&&m.id!==S.me.id?'<button class="btn d" id="delU">Remove</button>':""}<button class="btn" id="cancelB">Cancel</button><button class="btn p" id="saveB">Save</button></div>`);
   $("#uC").onclick=e=>{const b=e.target.closest("[data-c]");if(!b)return;color=b.dataset.c;$("#uC").querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x.dataset.c===color))};
   $("#cancelB").onclick=closeSheet;
-  $("#saveB").onclick=async()=>{const pin=$("#uP").value.trim();if((isNew||pin)&&!/^\d{4}$/.test(pin)){toast("PIN must be 4 digits");return}
-    try{await rpc("admin_save_member",{p_token:S.token,p_member:{id:isNew?null:m.id,name:$("#uN").value.trim(),color,role:$("#uR").value,pin:isNew?pin:null}});if(!isNew&&pin)await rpc("admin_reset_pin",{p_token:S.token,p_member:m.id,p_pin:pin});await load("members");render();closeSheet();toast(isNew?"Teammate added 👋":pin?"Saved · PIN reset 🔑":"Saved")}catch(e){toast(e.message)}};
+  $("#saveB").onclick=async()=>{
+    try{await rpc("admin_save_member",{p_token:S.token,p_member:{id:isNew?null:m.id,name:$("#uN").value.trim(),color,role:$("#uR").value}});await load("members");render();closeSheet();toast(isNew?"Teammate added 👋 · PIN 0000":"Saved")}catch(e){toast(e.message)}};
+  const r=$("#rstU");if(r)r.onclick=async()=>{if(r.dataset.sure!=="1"){r.dataset.sure="1";r.textContent="Tap again to reset to 0000";return}try{await rpc("admin_reset_pin",{p_token:S.token,p_member:m.id});await load("members");render();closeSheet();toast(m.name+"'s PIN is now 0000 🔑")}catch(e){toast(e.message)}};
   const d=$("#delU");if(d)d.onclick=async()=>{if(d.dataset.sure!=="1"){d.dataset.sure="1";d.textContent="Tap again to confirm";return}try{await rpc("admin_delete_member",{p_token:S.token,p_member:m.id});closeSheet();toast("Removed "+m.name)}catch(e){toast(e.message)}};
 }
 function meSheet(){
-  openSheet(`<span class="kind">My account</span><h2 style="display:flex;gap:10px;align-items:center">${av(S.me,"l")}${esc(S.me.name)}</h2><p class="sub">Role: ${esc(S.me.role)}</p><div class="lbl">Change my PIN</div><div class="two"><label class="f"><span>Current PIN</span><input id="pO" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f"><span>New PIN</span><input id="pN" inputmode="numeric" maxlength="4" autocomplete="off"></label></div><button class="btn" id="pinB" style="width:100%">Update PIN</button><div class="btns"><button class="btn d" id="outB">Sign out</button><button class="btn p" id="closeB">Done</button></div>`);
+  openSheet(`<span class="kind">My account</span><h2 style="display:flex;gap:10px;align-items:center">${av(S.me,"l")}${esc(S.me.name)}</h2><p class="sub">Role: ${esc(S.me.role)}</p><div class="lbl">Change my PIN</div><div class="two"><label class="f"><span>Current PIN</span><input id="pO" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><label class="f"><span>New PIN</span><input id="pN" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label></div><label class="f"><span>Confirm new PIN</span><input id="pN2" type="password" inputmode="numeric" maxlength="4" autocomplete="off"></label><button class="btn" id="pinB" style="width:100%">Update PIN</button><div class="btns"><button class="btn d" id="outB">Sign out</button><button class="btn p" id="closeB">Done</button></div>`);
   $("#closeB").onclick=closeSheet;$("#outB").onclick=()=>signOut();
-  $("#pinB").onclick=async()=>{const n=$("#pN").value.trim();if(!/^\d{4}$/.test(n)){toast("PIN must be 4 digits");return}try{await rpc("change_pin",{p_token:S.token,p_old:$("#pO").value.trim(),p_new:n});closeSheet();toast("PIN updated 🔑")}catch(e){toast(e.message)}};
+  $("#pinB").onclick=async()=>{const n=$("#pN").value.trim();if(!/^\d{4}$/.test(n)){toast("PIN must be 4 digits");return}if(n!==$("#pN2").value.trim()){toast("New PINs don't match");return}if(n==="0000"){toast("Pick something other than 0000");return}try{await rpc("change_pin",{p_token:S.token,p_old:$("#pO").value.trim(),p_new:n});closeSheet();toast("PIN updated 🔑")}catch(e){toast(e.message)}};
 }
 
 /* ---------- boot ---------- */
@@ -437,7 +464,7 @@ function meSheet(){
   $("#login").hidden=false;$("#login").innerHTML='<p class="empty">Loading…</p>';
   await load();realtime();
   const tok=store.get();
-  if(tok){try{const m=await rpc("whoami",{p_token:tok});if(m){S.token=tok;S.me=m;startApp();return}}catch(e){}store.set(null)}
+  if(tok){try{const m=await rpc("whoami",{p_token:tok});if(m){S.token=tok;S.me=m;if(m.must_change)needPin();else startApp();return}}catch(e){}store.set(null)}
   loginView();
   setInterval(()=>{if(S.me&&$("#ov").hidden)render()},60000);
 })();
